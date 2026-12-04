@@ -7,12 +7,12 @@ from pathlib import Path
 
 from test_stages_support import make_ctx, mini  # noqa: F401  (fixture)
 
-from taskfoundry.llm import FakeBackend
-from taskfoundry.models import FeatureIdea
-from taskfoundry.stages import catalogue, diversity, ideate, taxonomy
-from taskfoundry.stages.common import read_json
-from taskfoundry.stages.gitops import ensure_clone, upstream_ref
-from taskfoundry.stages.novelty import (
+from hallmark.llm import FakeBackend
+from hallmark.models import FeatureIdea
+from hallmark.stages import catalogue, diversity, ideate, taxonomy
+from hallmark.stages.common import read_json
+from hallmark.stages.gitops import ensure_clone, upstream_ref
+from hallmark.stages.novelty import (
     NoveltyChecker,
     avoid_problems,
     avoid_prompt_section,

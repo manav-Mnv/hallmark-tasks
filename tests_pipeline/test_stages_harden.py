@@ -11,14 +11,14 @@ import pytest
 from test_stages_implement import salutation_idea
 from test_stages_support import make_ctx, mini  # noqa: F401  (fixture)
 
-from taskfoundry import cli
-from taskfoundry.llm import FakeBackend
-from taskfoundry.models import TaskDraft, dump, load_draft
-from taskfoundry.stages import harden
-from taskfoundry.stages.gitops import ensure_clone, make_worktree, worktree_diff
-from taskfoundry.stages.harden import Survivor
-from taskfoundry.stages.testrun import LocalRunner
-from taskfoundry.validation.mutation import MUTATOR_VERSION
+from hallmark import cli
+from hallmark.llm import FakeBackend
+from hallmark.models import TaskDraft, dump, load_draft
+from hallmark.stages import harden
+from hallmark.stages.gitops import ensure_clone, make_worktree, worktree_diff
+from hallmark.stages.harden import Survivor
+from hallmark.stages.testrun import LocalRunner
+from hallmark.validation.mutation import MUTATOR_VERSION
 
 FENCE = "```"
 TEST_PATH = "tests/test_feature_salutation.py"

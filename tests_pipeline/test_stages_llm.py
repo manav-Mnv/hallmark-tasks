@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
-from taskfoundry.llm import CacheMiss, FakeBackend, LLMClient, LLMError, cache_key
-from taskfoundry.llm.cache import CachingBackend, ReplayBackend, ResponseCache
-from taskfoundry.llm.claude_code import ClaudeCodeBackend, parse_cli_output
-from taskfoundry.llm.client import render
-from taskfoundry.llm.parsing import (
+from hallmark.llm import CacheMiss, FakeBackend, LLMClient, LLMError, cache_key
+from hallmark.llm.cache import CachingBackend, ReplayBackend, ResponseCache
+from hallmark.llm.claude_code import ClaudeCodeBackend, parse_cli_output
+from hallmark.llm.client import render
+from hallmark.llm.parsing import (
     ParseError,
     extract_json,
     extract_tagged,
@@ -152,7 +153,7 @@ def test_cache_key_ignores_run_to_run_volatility():
 def test_rekey_migrates_old_records(tmp_path):
     import json
 
-    from taskfoundry.llm.cache import rekey
+    from hallmark.llm.cache import rekey
 
     rec = {"key": "old", "model": "m", "system": "s", "prompt": "p", "response": {}}
     (tmp_path / "old.json").write_text(json.dumps(rec), encoding="utf-8")
@@ -164,7 +165,7 @@ def test_rekey_migrates_old_records(tmp_path):
 def test_llm_usage_sums_live_calls_across_invocations(tmp_path):
     import json
 
-    from taskfoundry.cli import llm_usage
+    from hallmark.cli import llm_usage
 
     log = tmp_path / "run_log.jsonl"
     events = [
@@ -188,7 +189,7 @@ def test_llm_usage_sums_live_calls_across_invocations(tmp_path):
 def test_reloaded_run_uses_the_current_checkout(tmp_path, monkeypatch):
     import json
 
-    from taskfoundry import cli
+    from hallmark import cli
 
     (tmp_path / "repos").mkdir()
     (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
@@ -196,6 +197,20 @@ def test_reloaded_run_uses_the_current_checkout(tmp_path, monkeypatch):
     run_dir.mkdir(parents=True)
     (run_dir / "run_config.json").write_text(json.dumps(
         {"repo": "click", "run_id": "r1", "root": "Z:\\elsewhere"}), encoding="utf-8")
-    monkeypatch.setenv("TASKFOUNDRY_HOME", str(tmp_path))
+    monkeypatch.setenv("HALLMARK_HOME", str(tmp_path))
     config = cli.make_config(cli.build_parser().parse_args(["report", "--run-id", "r1"]))
     assert config.root_path == tmp_path.resolve()
+
+
+def test_run_config_does_not_store_the_machine_root(tmp_path):
+    from hallmark.config import RunConfig
+
+    cfg = RunConfig(repo="click", run_id="r1", root=str(tmp_path))
+    cfg.save()
+    saved = json.loads((tmp_path / "runs" / "r1" / "run_config.json").read_text(encoding="utf-8"))
+    assert "root" not in saved
+
+    moved = tmp_path / "elsewhere"
+    (moved / "runs").mkdir(parents=True)
+    (tmp_path / "runs" / "r1").rename(moved / "runs" / "r1")
+    assert Path(RunConfig.load(moved / "runs" / "r1").root) == moved.resolve()

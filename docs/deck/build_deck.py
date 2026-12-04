@@ -1,6 +1,7 @@
-"""Build the TaskFoundry deck on top of the organiser template (python-pptx)."""
+"""Build the Hallmark deck on top of the organiser template (python-pptx)."""
 import copy
 import sys
+from pathlib import Path
 from pptx import Presentation
 from pptx.util import Pt
 from pptx.dml.color import RGBColor
@@ -9,8 +10,9 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 from lxml import etree
 
-SRC = r"M:\ry\Innodata\taskfoundry\docs\deck\template.pptx"
-OUT = sys.argv[1] if len(sys.argv) > 1 else r"M:\ry\Innodata\taskfoundry\docs\deck\TaskFoundry_Innodata_Track1.pptx"
+HERE = Path(__file__).resolve().parent
+SRC = str(HERE / "template.pptx")
+OUT = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "Hallmark_Innodata_Track1.pptx")
 
 INK = "202729"      # template body text colour
 BLUE = "1C5BB0"     # Innodata blue
@@ -146,7 +148,7 @@ for sh in s.shapes:
     if not sh.has_text_frame:
         continue
     label = sh.text_frame.text.strip()
-    value = {"Team Name :": "TaskFoundry",
+    value = {"Team Name :": "Hallmark",
              "Team Leader Name :": "Manav Sinh  (solo entry)",
              "Problem Statement :": "Track 1 \u2014 Coding Task Factory"}.get(label)
     if value:
@@ -167,7 +169,7 @@ s = SL[1]
 clear_body(s, {64, 66})
 heading(s, "Brief about the idea")
 text(s, 25, 92, 330, 150, [
-    [("TaskFoundry is a reusable factory. Point it at a repository and a pinned commit, "
+    [("Hallmark is a reusable factory. Point it at a repository and a pinned commit, "
       "and it produces Harbor 0.25 tasks that ask an AI agent to build a ", {}),
      ("new feature", {"bold": True, "color": BLUE}), (" that does not exist upstream yet.", {})],
     [("Every task ships only after it is ", {}), ("proven", {"bold": True, "color": ORANGE}),
@@ -204,15 +206,15 @@ heading(s, "Opportunity and USP",
         "Mined benchmarks reuse features that already shipped, so their solutions are public. "
         "We generate features that do not exist yet, and guard every task:")
 guards = [
-    ("Novelty gate", "New public names are checked against upstream main, open and closed PRs, "
-                     "and issues closed as implemented."),
-    ("Taxonomy-driven diversity", "One feature axis per task. Crowded or maintainer-declined "
-                                  "themes are rejected up front."),
+    ("Novelty and diversity", "New names are checked against upstream main, PRs and issues. "
+                              "One feature axis per task; crowded themes rejected."),
+    ("Tamper-proof verifier", "Tests and test config are restored from a root-owned snapshot. "
+                              "7 reward-hack probes all score 0.0."),
     ("F2P isolation", "Every feature test fails on its own at the base commit and passes on its "
                       "own with the patch."),
     ("Spec\u2013test alignment", "A reviewer checks that every tested behaviour is in the "
                                  "instruction, and no test file is named."),
-    ("Mutation testing", "Broken variants of the reference patch must score below 1.0. "
+    ("Mutation testing", "Broken variants of the reference patch are graded by the tests. "
                          "Survivors are reported."),
     ("Replay mode", "Every model call is recorded, so judges re-run the whole pipeline with "
                     "no API key."),
@@ -232,7 +234,7 @@ s = SL[3]
 clear_body(s, {79, 81})
 heading(s, "Features of the solution")
 feats = [
-    ("One command", "taskfoundry run --repo click --count 5; every stage resumable"),
+    ("One command", "hallmark run --repo click --count 5; every stage resumable"),
     ("Repo-agnostic", "a repo is one profile: pinned commit, test command, avoid list"),
     ("Real feedback loop", "patch + tests iterate against the real suite in Docker"),
     ("Harbor-correct", "lint-clean, pinned deps, offline tests, LF-safe patches"),
@@ -273,7 +275,7 @@ stages = [("Ingest", "clone at pinned commit, build repo map"),
           ("Implement", "patch + tests, Docker repair loop"),
           ("Specify", "instruction.md + alignment review"),
           ("Package", "Harbor task dir, pinned image"),
-          ("Validate", "lint, nop, oracle \u00d73, F2P isolation, mutation"),
+          ("Validate", "lint, nop, oracle \u00d73, F2P isolation, tamper, mutation"),
           ("Harden", "kill surviving mutants, then re-validate"),
           ("Report", "VALIDATION.md + matrix")]
 bw, gap, by, bh = 74, 10.4, 132, 44
@@ -291,7 +293,7 @@ for i, (t, d) in enumerate(stages):
 # branches
 br = [(1, "\u2717  rejected: bug fix, duplicate axis, crowded theme, exists upstream", OTINT, ORANGE),
       (2, "\u21ba  repair: up to 4 rounds until F2P fails at base and passes with patch", TINT, BLUE),
-      (5, "\u2717  discarded: any gate fails (nop \u2260 0.0, oracle \u2260 1.0, weak tests)", OTINT, ORANGE)]
+      (5, "\u2717  discarded: any gate fails (nop \u2260 0.0, oracle \u2260 1.0, a reward hack scores)", OTINT, ORANGE)]
 bry = 262
 for idx, label, fill, col in br:
     cx = xs[idx] + bw / 2
@@ -321,7 +323,7 @@ for i, c in enumerate(("EF5B5B", "F2B33D", "3DBE6B")):
 text(s, tx + 60, ty + 5, 200, 14, "terminal", size=9, color="9CA3AF", name="Terminal label")
 G, W_, D_, O_ = "7EE2A8", "E5E7EB", "9CA3AF", "F6B26B"
 term = [
-    [("$ taskfoundry run --repo click \\", {"color": W_})],
+    [("$ hallmark run --repo click \\", {"color": W_})],
     [("    --seed F1 F2 F3 F4 F6 --run-id click-851-v1", {"color": W_})],
     [("run click-851-v1 repo=click@8.5.1", {"color": D_})],
     [("== ingest     ", {"color": O_}), ("repo map built", {"color": D_})],
@@ -331,7 +333,7 @@ term = [
     [("== package    ", {"color": O_}), ("tasks/click-* (5)", {"color": D_})],
     [("== validate   ", {"color": O_}), ("nop 0.0  oracle 1.0", {"color": G})],
     [("== harden     ", {"color": O_}), ("+8 tests, 17 equivalent", {"color": G})],
-    [("== validate   ", {"color": O_}), ("5/5 PASS  oracle 15/15", {"color": G})],
+    [("== validate   ", {"color": O_}), ("5/5 PASS  oracle 15/15  hacks 0/35", {"color": G})],
     [("== report     ", {"color": O_}), ("evidence/VALIDATION.md", {"color": D_})],
     [("llm totals: ", {"color": D_}), ("$7.00", {"color": W_, "bold": True}), (" \u00b7 ~22 min", {"color": D_})],
 ]
@@ -372,7 +374,7 @@ for i, row in enumerate([hdr] + body):
         r.font.bold = i == 0 or val == "PASS"
         r.font.color.rgb = rgb(WHITE if i == 0 else (GREEN if val == "PASS" else INK))
 checks = ["[x] f2p_fail_individually_at_base", "[x] oracle_stable  [x] nop_trial_clean",
-          "[x] instruction_no_test_leak  [x] lf_line_endings"]
+          "[x] instruction_no_test_leak  [x] tamper_probes_score_0"]
 text(s, rx + 12, ry + 196, rw - 24, 60, [[(c, {"font": MONO})] for c in checks], size=8.5,
      color=GREEN, spacing=3, name="Report checklist")
 text(s, rx + 12, ry + 250, rw - 24, 14, "Excerpt of the real report for run click-851-v1 (task names shortened).",
@@ -394,7 +396,7 @@ for i, (a, b) in enumerate(ins):
 # core
 cx, cy, cw2, chh = 162, 86, 396, 238
 box(s, cx, cy, cw2, chh, fill="F7F9FC", line=LINE, radius=0.03, name="Core frame")
-text(s, cx + 10, cy + 6, 300, 16, [[("taskfoundry", {"bold": True, "font": MONO}),
+text(s, cx + 10, cy + 6, 300, 16, [[("hallmark", {"bold": True, "font": MONO}),
                                      ("  (Python package)", {"color": GREY})]], size=11, color=NAVY,
      name="Core label")
 box(s, cx + 10, cy + 26, cw2 - 20, 26, fill=NAVY, radius=0.2,
@@ -516,7 +518,7 @@ va.maximum_scale, va.minimum_scale = 4, 0
 s = SL[9]
 clear_body(s, {121, 123})
 heading(s, "Deliverables and results")
-dels = ["Source code: taskfoundry pipeline", "README with setup + replay quickstart",
+dels = ["Source code: hallmark pipeline", "README with setup + replay quickstart",
         "5 Harbor 0.25 task packages", "evidence/VALIDATION.md + matrix", "Technical explanation",
         "Demo video", "This deck"]
 box(s, 25, 90, 190, 288, fill=TINT, radius=0.05, name="Deliverables panel")
@@ -562,17 +564,18 @@ text(s, 230, 280, 465, 44, [
      ("*", {"bold": True}), ("Raw kills. All 18 survivors are reviewed in the evidence: 17 only touch "
                              "docstrings, annotations or redundant code; 1 is left open.", {})]],
     size=9.5, color=GREY, name="Results note")
-stats2 = [("69", "feature tests"), ("15 / 15", "oracle runs at 1.0"), ("61 / 62", "non-equivalent mutants killed")]
+stats2 = [("69", "feature tests"), ("15 / 15", "oracle runs at 1.0"), ("0 / 35", "reward hacks that scored"),
+          ("61 / 62", "non-equiv. mutants killed")]
 for i, (v, l) in enumerate(stats2):
-    x = 230 + i * 158
-    text(s, x, 326, 150, 30, [[(v, {"bold": True})]], size=22, color=BLUE, name="Result stat value")
-    text(s, x, 356, 150, 18, l, size=10.5, color=GREY, name="Result stat label")
+    x = 230 + i * 118
+    text(s, x, 326, 114, 30, [[(v, {"bold": True})]], size=22, color=BLUE, name="Result stat value")
+    text(s, x, 356, 114, 18, l, size=9.5, color=GREY, name="Result stat label")
 
 # ------------------------------------------------------------------ slide 11  thank you
 s = SL[10]
 text(s, 81, 352, 330, 40, [
-    [("github.com/manav-Mnv/taskfoundry", {"bold": True})],
-    [("TaskFoundry \u00b7 Manav Sinh \u00b7 Track 1: Coding Task Factory", {"size": 10.5, "color": "D6DCE5"})]],
+    [("github.com/manav-Mnv/hallmark-tasks", {"bold": True})],
+    [("Hallmark \u00b7 Manav Sinh \u00b7 Track 1: Coding Task Factory", {"size": 10.5, "color": "D6DCE5"})]],
     size=14, color=WHITE, name="Links")
 
 prs.save(OUT)

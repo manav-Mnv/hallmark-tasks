@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from taskfoundry.config import RunConfig
-from taskfoundry.llm import FakeBackend, LLMClient
-from taskfoundry.models import RepoProfile
-from taskfoundry.stages.common import Context
+from hallmark.config import RunConfig
+from hallmark.llm import FakeBackend, LLMClient
+from hallmark.models import RepoProfile
+from hallmark.stages.common import Context
 
 CORE = '''"""Greeting helpers."""
 
@@ -62,7 +62,7 @@ def make_mini_repo(root: Path) -> tuple[Path, str]:
 @pytest.fixture
 def mini(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[RepoProfile, Path]:
     repo, base = make_mini_repo(tmp_path)
-    monkeypatch.setenv("TASKFOUNDRY_LOCAL_PYTHON", sys.executable)   # no venv build in tests
+    monkeypatch.setenv("HALLMARK_LOCAL_PYTHON", sys.executable)   # no venv build in tests
     profile = RepoProfile(
         name="mini", url=str(repo), base_commit=base, base_ref="1.0", language="python",
         license="MIT", docker_base_image="python:3.12-slim", install_cmd="pip install -e .",

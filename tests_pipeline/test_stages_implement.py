@@ -9,18 +9,18 @@ from pathlib import Path
 import pytest
 from test_stages_support import make_ctx, mini  # noqa: F401  (fixture)
 
-from taskfoundry.llm import FakeBackend
-from taskfoundry.models import FeatureIdea
-from taskfoundry.stages import implement
-from taskfoundry.stages.common import normalise_log, write_json
-from taskfoundry.stages.edits import (
+from hallmark.llm import FakeBackend
+from hallmark.models import FeatureIdea
+from hallmark.stages import implement
+from hallmark.stages.common import normalise_log, write_json
+from hallmark.stages.edits import (
     ChangeSet,
     Edit,
     apply_changes,
     parse_changes,
     unsafe_path,
 )
-from taskfoundry.stages.gitops import (
+from hallmark.stages.gitops import (
     apply_check,
     diff_paths,
     ensure_clone,
@@ -28,8 +28,8 @@ from taskfoundry.stages.gitops import (
     paths_outside,
     worktree_diff,
 )
-from taskfoundry.stages.implement import drop_tests
-from taskfoundry.stages.testrun import parse_junit
+from hallmark.stages.implement import drop_tests
+from hallmark.stages.testrun import parse_junit
 
 FENCE = "```"
 
@@ -296,7 +296,7 @@ def test_difficulty_from_patch_size(patch, expected):
 
 
 def test_failure_sections_from_pytest_log():
-    from taskfoundry.stages.testrun import failure_sections
+    from hallmark.stages.testrun import failure_sections
 
     log = ("=================================== FAILURES ===================================\n"
            "___________________________________ test_bad ___________________________________\n"

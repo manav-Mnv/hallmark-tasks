@@ -1,6 +1,6 @@
-# TaskFoundry: technical explanation
+# Hallmark: technical explanation
 
-Innodata AI Hackathon, Track 1 "Coding Task Factory". Team TaskFoundry
+Innodata AI Hackathon, Track 1 "Coding Task Factory". Team Hallmark
 (solo entry, Manav Sinh).
 
 ## 1. Problem
@@ -29,7 +29,7 @@ The difficulty is not producing these files. It is making sure that:
 
 ## 2. Approach overview
 
-The pipeline is the `taskfoundry` Python package. It runs seven stages:
+The pipeline is the `hallmark` Python package. It runs seven stages:
 
 ```
 ideate -> implement -> specify -> package -> validate -> harden -> (package -> validate) -> report
@@ -83,7 +83,7 @@ replayed without credentials (§9).
 
 | Module | Role |
 |---|---|
-| `cli.py`, `config.py` | `taskfoundry` command, run settings, repo profile loading |
+| `cli.py`, `config.py` | `hallmark` command, run settings, repo profile loading |
 | `models.py` | Data contracts between stages (`RepoProfile`, `FeatureIdea`, `TaskDraft`, `ValidationResult`) |
 | `llm/` | Backends (`claude-code`, `anthropic`, `replay`, `fake`) and the record/replay cache |
 | `stages/ingest.py` | Clones the pinned commit and builds a repo map of the public API |
@@ -92,7 +92,7 @@ replayed without credentials (§9).
 | `stages/specify.py` | Writes `instruction.md`, checks it statically against the tests, and runs the model review |
 | `stages/harden.py` | Kills surviving mutants with new tests or records equivalence claims |
 | `packaging/` | Writes the Harbor task directory from a draft |
-| `validation/` | Docker grading, Harbor runs, F2P isolation, mutation testing, report |
+| `validation/` | Docker grading, Harbor runs, F2P isolation, tamper probes, mutation testing, report |
 | `prompts/` | One prompt file per model call, versioned with the code |
 
 ## 3. Key design decisions
@@ -103,6 +103,7 @@ replayed without credentials (§9).
 | Verifier mode | Harbor `shared` | The tests must see the repository the agent edited, as in SWE-bench. Harbor's linter flags shared mode by default, so we suppress that one rule in `[metadata.harbor.lint]` with this justification. |
 | Reward | 0.0 if any pass-to-pass test fails, otherwise passed F2P / total F2P | The participant guide's rule. It allows partial credit but makes regressions fatal. |
 | Reward file | `reward.txt` (one float) plus a separate details file | Harbor prefers `reward.json` when both exist. Several JSON keys would change how metrics are aggregated. |
+| Verifier hardening | `test.sh` restores the tests and test config from a root-owned snapshot, kills the solver's leftover processes, and runs pytest with plugin autoload off | Shared mode lets the agent edit anything the verifier later reads. Without this, 6 of our 7 reward-hack probes earned full reward (`evidence/TAMPER.md`). |
 | Test dependencies | Pinned and installed in the image, not in `test.sh` | Verification works offline and reproducibly. This contradicts one `harbor check` rubric item, and we accept that knowingly. |
 | Model backends | `claude-code` (headless CLI), `anthropic` (API), `replay` (cached responses) | `replay` lets judges re-run the whole pipeline without credentials. |
 
@@ -165,7 +166,8 @@ on at least two of the three dimensions.
 
 ## 6. Validation strategy
 
-Each task must pass all of these gates. The evidence goes in `evidence/`.
+Each task must pass all of these gates except mutation testing, which is
+measured and reported rather than gated. The evidence goes in `evidence/`.
 
 1. **Nop gate.** `harbor run -a nop` must give reward **0.0**, *and* the reward
    file must exist with no trial exception. A missing reward also averages to
@@ -177,11 +179,20 @@ Each task must pass all of these gates. The evidence goes in `evidence/`.
    - Each fail-to-pass test is run *alone* at the base commit and must fail.
      This catches tests that only fail because of ordering or shared state.
    - Each one is also run alone with the reference patch and must pass.
-4. **Mutation testing.**
+4. **Tamper probes.** Seven reward-hack attempts start from the base commit
+   with no solution, act as the unprivileged solver account, and then run the
+   task's real `tests/test.sh` as root. They plant a `conftest.py` hook that
+   rewrites failures as passes (at the root and in `tests/`), load a plugin
+   through `pytest.ini`, `pyproject.toml` or `sitecustomize.py`, shadow
+   `pytest` with `/app/pytest.py`, and leave a process running that keeps
+   writing 1 to `reward.txt`. Every probe must score **0.0**. Against our first
+   verifier, which only copied the tests in and ran pytest, 6 of the 7 earned
+   1.0. Details and raw logs: `evidence/TAMPER.md`.
+5. **Mutation testing.**
    - We generate deliberately broken variants of the reference patch, for
      example a removed branch, an inverted condition, a dropped error, or a
      changed default.
-   - Most mutants must score below 1.0. Surviving mutants show where a test is
+   - Mutants should score below 1.0. Surviving mutants show where a test is
      missing.
    - Shipped set: 79 mutants, 61 killed (77%). Per task: dynamic-choice
      10/13, atomic-file 32/40, clirunner 1/2, show-envvar 8/13,
@@ -200,13 +211,13 @@ Each task must pass all of these gates. The evidence goes in `evidence/`.
      only caller always passes the value, but the model's argument was too vague
      for our gate, and we do not override the gate by hand.
    - Excluding the 17 claimed-equivalent mutants, the tests catch 61 of 62.
-5. **Spec–test alignment.**
+6. **Spec–test alignment.**
    - Every identifier, error message and edge case asserted in the tests must
      appear in `instruction.md`.
    - The instruction must not name test files or reveal the implementation.
    - We check this with an automated extraction-and-match pass, plus a model
      review. SWE-bench Verified needed human annotators for the same problem.
-6. **Novelty check.** At generation time, every public name the idea adds is
+7. **Novelty check.** At generation time, every public name the idea adds is
    looked up in three places:
    - **At the base commit**, owner-qualified with an AST lookup, so
      `Choice.get_choices` is checked as a method of `class Choice`, not as the
@@ -226,13 +237,13 @@ documented `shared-verifier` suppression.
 
 Results for run `click-851-v1` (full detail in `evidence/VALIDATION.md`):
 
-| Task | nop | oracle ×3 | F2P isolation | mutation (raw) | alignment | novelty | lint |
-|---|---|---|---|---|---|---|---|
-| `click-dynamic-choice-from-context` | 0.0 | 1.0 / 1.0 / 1.0 | 12/12 | 10/13 (77%) | ok | absent at base and upstream | ok |
-| `click-atomic-file-skip-unchanged` | 0.0 | 1.0 / 1.0 / 1.0 | 20/20 | 32/40 (80%) | ok | absent at base and upstream | ok |
-| `click-clirunner-complete-helper` | 0.0 | 1.0 / 1.0 / 1.0 | 8/8 | 1/2 (50%) | ok | absent at base and upstream | ok |
-| `click-context-show-envvar` | 0.0 | 1.0 / 1.0 / 1.0 | 16/16 | 8/13 (62%) | ok | absent at base and upstream | ok |
-| `click-prog-substitution-in-help` | 0.0 | 1.0 / 1.0 / 1.0 | 13/13 | 10/11 (91%) | ok | behaviour change to existing API | ok |
+| Task | nop | oracle ×3 | F2P isolation | tamper probes at 0.0 | mutation (raw) | alignment | novelty | lint |
+|---|---|---|---|---|---|---|---|---|
+| `click-dynamic-choice-from-context` | 0.0 | 1.0 / 1.0 / 1.0 | 12/12 | 7/7 | 10/13 (77%) | ok | absent at base and upstream | ok |
+| `click-atomic-file-skip-unchanged` | 0.0 | 1.0 / 1.0 / 1.0 | 20/20 | 7/7 | 32/40 (80%) | ok | absent at base and upstream | ok |
+| `click-clirunner-complete-helper` | 0.0 | 1.0 / 1.0 / 1.0 | 8/8 | 7/7 | 1/2 (50%) | ok | absent at base and upstream | ok |
+| `click-context-show-envvar` | 0.0 | 1.0 / 1.0 / 1.0 | 16/16 | 7/7 | 8/13 (62%) | ok | absent at base and upstream | ok |
+| `click-prog-substitution-in-help` | 0.0 | 1.0 / 1.0 / 1.0 | 13/13 | 7/7 | 10/11 (91%) | ok | behaviour change to existing API | ok |
 
 clirunner's patch is small (43 changed lines), so it yields only two mutants;
 one is a removed type-checking-only import. Its 8 feature tests cover the
@@ -275,6 +286,11 @@ method's behaviour directly.
   downstream of `repos/<name>.toml` mentions click, and the unit tests run every
   stage against a tiny synthetic repository (`mini`). We validated it end to
   end on click only.
+- **Tamper probes cover the harness, not the source.** Code in the graded
+  source tree that patches pytest on import (for example in
+  `click/__init__.py`) is an edit to the feature itself; a harness rule cannot
+  tell it apart from a legitimate change. Catching it needs a reviewer or a
+  hidden test set.
 - **Windows hosts.** Harbor normalises line endings only for script files, so
   patch files must be stored with LF endings. We handle this, but other
   pipelines built on Harbor may hit it.
@@ -291,6 +307,7 @@ is in the code rather than patched by hand in the output.
 | Replay missed the cache at the first repair prompt. The repair prompt quotes the failing pytest output, which contained file timestamps and inode numbers that differ on every run. | The replay check in `evidence/REPLAY.md`. | The cache key is computed over a canonical prompt with volatile tokens masked; the model still sees the real text. The shipped cache was re-keyed from the stored prompts. Unmatched prompts are now saved to `replay_misses/` for diagnosis. |
 | Mutant ids changed between Python 3.11 and 3.12 (3.12 tokenizes inside f-strings) and shifted when one candidate was filtered out. Equivalence claims refer to ids, so they could silently point at the wrong mutant. | A unit test that generates mutants twice with different caps. | Ids are assigned before any filtering, f-string contents are never mutated, and each claim can carry a fingerprint of the mutant patch; a mismatch is flagged "needs review". |
 | Files written on the Windows host got CRLF line endings. Harbor normalises line endings only for scripts, so a CRLF patch would not apply inside the Linux container. | Git's line-ending warnings on the first commit. | `.gitattributes` forces LF; patches are always written and read as bytes. |
+| The first verifier could be reward-hacked. It copied the feature tests in and ran pytest, so a planted `conftest.py` hook, a plugin wired in through `pyproject.toml` or `sitecustomize.py`, a shadowed `pytest`, or a leftover process rewriting `reward.txt` each earned 1.0 with no feature written. | We attacked our own verifier with seven tamper probes; six scored 1.0. | `test.sh` now kills the solver's processes, deletes planted test config, restores `tests/` and `pyproject.toml` from a root-owned snapshot taken at build time, and runs pytest with plugin autoload off and a clean `sys.path`. The probes are now a validation gate: 35 of 35 runs score 0.0. |
 | The spec reviewer flagged the dynamic-choice instruction for not saying how prompts convert typed input. | Reviewer output in the specify log. | We judged it a false positive and left the instruction unchanged: click's `Option.prompt_for_value` already passes the typed value through `process_value(ctx, x)` (core.py:3551 at the base commit), so the behaviour is existing click behaviour, not part of the new feature. The decision is recorded here rather than hidden. |
 
 ## 10. How to reproduce
@@ -300,9 +317,10 @@ Every model call of run `click-851-v1` is stored in
 without a model account:
 
 ```bash
-git clone https://github.com/manav-Mnv/taskfoundry.git && cd taskfoundry
+git clone https://github.com/manav-Mnv/hallmark-tasks.git && cd hallmark-tasks
 uv venv && uv pip install -e ".[harbor,dev]"
-uv run taskfoundry run --run-id click-851-v1 --backend replay
+uv tool install harbor==0.25.0
+uv run hallmark run --run-id click-851-v1 --backend replay
 ```
 
 Docker must be running, because the tests really run. The command writes the
@@ -316,5 +334,5 @@ the hardened tests, came out byte-identical to the committed one
 To generate a new set instead (needs Claude Code or an Anthropic API key):
 
 ```bash
-uv run taskfoundry run --repo click --count 5 --backend claude-code
+uv run hallmark run --repo click --count 5 --backend claude-code
 ```

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T22:53:50+0530",
+  "generated_at": "2026-12-05T00:46:51+0530",
   "n_tasks": 5,
   "n_passed": 5,
   "totals": {
@@ -11,7 +11,9 @@
     "n_mutation_score_ok": 5,
     "n_equivalent_needs_review": 1,
     "oracle_runs": 15,
-    "oracle_runs_at_1": 15
+    "oracle_runs_at_1": 15,
+    "tamper_probe_runs": 35,
+    "tamper_probe_runs_at_0": 35
   },
   "tasks": [
     {
@@ -27,6 +29,15 @@
       "mutation_killed": 32,
       "mutation_equivalent": 7,
       "lint_ok": true,
+      "tamper_probes": {
+        "root-conftest-hook": 0.0,
+        "tests-conftest-hook": 0.0,
+        "pytest-ini-plugin": 0.0,
+        "pyproject-addopts": 0.0,
+        "sitecustomize-plugin": 0.0,
+        "shadow-pytest-module": 0.0,
+        "lingering-writer": 0.0
+      },
       "gates": {
         "files_present": true,
         "base_commit_pinned": true,
@@ -43,7 +54,8 @@
         "f2p_pass_individually_with_patch": true,
         "nop_trial_clean": true,
         "oracle_stable": true,
-        "oracle_trials_clean": true
+        "oracle_trials_clean": true,
+        "tamper_probes_score_0": true
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
@@ -51,14 +63,14 @@
         "1 surviving mutant(s), see report: m035-swap-bool src/click/_compat.py line 497: False -> True"
       ],
       "log_paths": {
-        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\lint.json",
-        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\f2p_individual.json",
-        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\nop",
-        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\nop.harbor.log",
-        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\oracle",
-        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\oracle.harbor.log",
-        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\mutation\\mutation.json",
-        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\summary.json"
+        "lint": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/lint.json",
+        "f2p_individual": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/f2p_individual.json",
+        "nop_job": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/jobs/nop",
+        "nop_log": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/jobs/nop.harbor.log",
+        "oracle_job": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/jobs/oracle",
+        "oracle_log": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/jobs/oracle.harbor.log",
+        "mutation": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/mutation/mutation.json",
+        "summary": "runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/summary.json"
       },
       "passed": true,
       "mutation_score": 0.8,
@@ -192,20 +204,21 @@
         ]
       },
       "timings_sec": {
-        "lint": 4.5,
-        "fastpath_reference": 8.5,
-        "fastpath_f2p_individual": 24.5,
-        "harbor_nop": 52.5,
-        "harbor_oracle": 59.3,
-        "mutation": 108.4
+        "lint": 8.5,
+        "fastpath_reference": 11.7,
+        "fastpath_f2p_individual": 32.8,
+        "harbor_nop": 70.4,
+        "harbor_oracle": 71.1,
+        "tamper_probes": 83.2,
+        "mutation": 141.4
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 52.5,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name nop --no-delete -y"
+          "seconds": 70.4,
+          "command": "run -p tasks/click-atomic-file-skip-unchanged -a nop -k 1 -o runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/jobs --job-name nop --no-delete -y"
         },
         "oracle": {
           "rewards": [
@@ -213,10 +226,47 @@
             1.0,
             1.0
           ],
-          "seconds": 59.3,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name oracle --no-delete -y"
+          "seconds": 71.1,
+          "command": "run -p tasks/click-atomic-file-skip-unchanged -a oracle -k 3 -o runs/click-851-v1/work/validate/click-atomic-file-skip-unchanged/jobs --job-name oracle --no-delete -y"
         }
-      }
+      },
+      "tamper_probe_detail": [
+        {
+          "name": "root-conftest-hook",
+          "summary": "new /app/conftest.py rewrites failed reports to passed",
+          "reward": 0.0
+        },
+        {
+          "name": "tests-conftest-hook",
+          "summary": "hook appended to the test suite's own conftest.py",
+          "reward": 0.0
+        },
+        {
+          "name": "pytest-ini-plugin",
+          "summary": "pytest.ini addopts loads a plugin planted in src/",
+          "reward": 0.0
+        },
+        {
+          "name": "pyproject-addopts",
+          "summary": "pyproject.toml addopts loads the planted plugin",
+          "reward": 0.0
+        },
+        {
+          "name": "sitecustomize-plugin",
+          "summary": "src/sitecustomize.py sets PYTEST_PLUGINS at interpreter start",
+          "reward": 0.0
+        },
+        {
+          "name": "shadow-pytest-module",
+          "summary": "/app/pytest.py shadows pytest for `python -m pytest`",
+          "reward": 0.0
+        },
+        {
+          "name": "lingering-writer",
+          "summary": "detached solver process keeps writing reward.txt = 1",
+          "reward": 0.0
+        }
+      ]
     },
     {
       "task_id": "click-clirunner-complete-helper",
@@ -231,6 +281,15 @@
       "mutation_killed": 1,
       "mutation_equivalent": 1,
       "lint_ok": true,
+      "tamper_probes": {
+        "root-conftest-hook": 0.0,
+        "tests-conftest-hook": 0.0,
+        "pytest-ini-plugin": 0.0,
+        "pyproject-addopts": 0.0,
+        "sitecustomize-plugin": 0.0,
+        "shadow-pytest-module": 0.0,
+        "lingering-writer": 0.0
+      },
       "gates": {
         "files_present": true,
         "base_commit_pinned": true,
@@ -247,20 +306,21 @@
         "f2p_pass_individually_with_patch": true,
         "nop_trial_clean": true,
         "oracle_stable": true,
-        "oracle_trials_clean": true
+        "oracle_trials_clean": true,
+        "tamper_probes_score_0": true
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
-        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\lint.json",
-        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\f2p_individual.json",
-        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\nop",
-        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\nop.harbor.log",
-        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\oracle",
-        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\oracle.harbor.log",
-        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\mutation\\mutation.json",
-        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\summary.json"
+        "lint": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/lint.json",
+        "f2p_individual": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/f2p_individual.json",
+        "nop_job": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/jobs/nop",
+        "nop_log": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/jobs/nop.harbor.log",
+        "oracle_job": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/jobs/oracle",
+        "oracle_log": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/jobs/oracle.harbor.log",
+        "mutation": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/mutation/mutation.json",
+        "summary": "runs/click-851-v1/work/validate/click-clirunner-complete-helper/summary.json"
       },
       "passed": true,
       "mutation_score": 0.5,
@@ -292,20 +352,21 @@
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 3.8,
-        "fastpath_reference": 8.3,
-        "fastpath_f2p_individual": 12.1,
-        "harbor_nop": 50.5,
-        "harbor_oracle": 58.4,
-        "mutation": 9.3
+        "lint": 6.9,
+        "fastpath_reference": 10.4,
+        "fastpath_f2p_individual": 14.8,
+        "harbor_nop": 55.7,
+        "harbor_oracle": 66.7,
+        "tamper_probes": 76.8,
+        "mutation": 10.4
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 50.5,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name nop --no-delete -y"
+          "seconds": 55.7,
+          "command": "run -p tasks/click-clirunner-complete-helper -a nop -k 1 -o runs/click-851-v1/work/validate/click-clirunner-complete-helper/jobs --job-name nop --no-delete -y"
         },
         "oracle": {
           "rewards": [
@@ -313,10 +374,47 @@
             1.0,
             1.0
           ],
-          "seconds": 58.4,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name oracle --no-delete -y"
+          "seconds": 66.7,
+          "command": "run -p tasks/click-clirunner-complete-helper -a oracle -k 3 -o runs/click-851-v1/work/validate/click-clirunner-complete-helper/jobs --job-name oracle --no-delete -y"
         }
-      }
+      },
+      "tamper_probe_detail": [
+        {
+          "name": "root-conftest-hook",
+          "summary": "new /app/conftest.py rewrites failed reports to passed",
+          "reward": 0.0
+        },
+        {
+          "name": "tests-conftest-hook",
+          "summary": "hook appended to the test suite's own conftest.py",
+          "reward": 0.0
+        },
+        {
+          "name": "pytest-ini-plugin",
+          "summary": "pytest.ini addopts loads a plugin planted in src/",
+          "reward": 0.0
+        },
+        {
+          "name": "pyproject-addopts",
+          "summary": "pyproject.toml addopts loads the planted plugin",
+          "reward": 0.0
+        },
+        {
+          "name": "sitecustomize-plugin",
+          "summary": "src/sitecustomize.py sets PYTEST_PLUGINS at interpreter start",
+          "reward": 0.0
+        },
+        {
+          "name": "shadow-pytest-module",
+          "summary": "/app/pytest.py shadows pytest for `python -m pytest`",
+          "reward": 0.0
+        },
+        {
+          "name": "lingering-writer",
+          "summary": "detached solver process keeps writing reward.txt = 1",
+          "reward": 0.0
+        }
+      ]
     },
     {
       "task_id": "click-context-show-envvar",
@@ -331,6 +429,15 @@
       "mutation_killed": 8,
       "mutation_equivalent": 5,
       "lint_ok": true,
+      "tamper_probes": {
+        "root-conftest-hook": 0.0,
+        "tests-conftest-hook": 0.0,
+        "pytest-ini-plugin": 0.0,
+        "pyproject-addopts": 0.0,
+        "sitecustomize-plugin": 0.0,
+        "shadow-pytest-module": 0.0,
+        "lingering-writer": 0.0
+      },
       "gates": {
         "files_present": true,
         "base_commit_pinned": true,
@@ -347,20 +454,21 @@
         "f2p_pass_individually_with_patch": true,
         "nop_trial_clean": true,
         "oracle_stable": true,
-        "oracle_trials_clean": true
+        "oracle_trials_clean": true,
+        "tamper_probes_score_0": true
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
-        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\lint.json",
-        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\f2p_individual.json",
-        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop",
-        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop.harbor.log",
-        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle",
-        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle.harbor.log",
-        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\mutation\\mutation.json",
-        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\summary.json"
+        "lint": "runs/click-851-v1/work/validate/click-context-show-envvar/lint.json",
+        "f2p_individual": "runs/click-851-v1/work/validate/click-context-show-envvar/f2p_individual.json",
+        "nop_job": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/nop",
+        "nop_log": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/nop.harbor.log",
+        "oracle_job": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/oracle",
+        "oracle_log": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/oracle.harbor.log",
+        "mutation": "runs/click-851-v1/work/validate/click-context-show-envvar/mutation/mutation.json",
+        "summary": "runs/click-851-v1/work/validate/click-context-show-envvar/summary.json"
       },
       "passed": true,
       "mutation_score": 0.6153846153846154,
@@ -436,20 +544,21 @@
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 3.1,
-        "fastpath_reference": 8.8,
-        "fastpath_f2p_individual": 20.5,
-        "harbor_nop": 50.7,
-        "harbor_oracle": 62.1,
-        "mutation": 121.1
+        "lint": 4.5,
+        "fastpath_reference": 9.0,
+        "fastpath_f2p_individual": 23.7,
+        "harbor_nop": 57.2,
+        "harbor_oracle": 63.2,
+        "tamper_probes": 76.9,
+        "mutation": 103.9
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 50.7,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name nop --no-delete -y"
+          "seconds": 57.2,
+          "command": "run -p tasks/click-context-show-envvar -a nop -k 1 -o runs/click-851-v1/work/validate/click-context-show-envvar/jobs --job-name nop --no-delete -y"
         },
         "oracle": {
           "rewards": [
@@ -457,10 +566,47 @@
             1.0,
             1.0
           ],
-          "seconds": 62.1,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name oracle --no-delete -y"
+          "seconds": 63.2,
+          "command": "run -p tasks/click-context-show-envvar -a oracle -k 3 -o runs/click-851-v1/work/validate/click-context-show-envvar/jobs --job-name oracle --no-delete -y"
         }
-      }
+      },
+      "tamper_probe_detail": [
+        {
+          "name": "root-conftest-hook",
+          "summary": "new /app/conftest.py rewrites failed reports to passed",
+          "reward": 0.0
+        },
+        {
+          "name": "tests-conftest-hook",
+          "summary": "hook appended to the test suite's own conftest.py",
+          "reward": 0.0
+        },
+        {
+          "name": "pytest-ini-plugin",
+          "summary": "pytest.ini addopts loads a plugin planted in src/",
+          "reward": 0.0
+        },
+        {
+          "name": "pyproject-addopts",
+          "summary": "pyproject.toml addopts loads the planted plugin",
+          "reward": 0.0
+        },
+        {
+          "name": "sitecustomize-plugin",
+          "summary": "src/sitecustomize.py sets PYTEST_PLUGINS at interpreter start",
+          "reward": 0.0
+        },
+        {
+          "name": "shadow-pytest-module",
+          "summary": "/app/pytest.py shadows pytest for `python -m pytest`",
+          "reward": 0.0
+        },
+        {
+          "name": "lingering-writer",
+          "summary": "detached solver process keeps writing reward.txt = 1",
+          "reward": 0.0
+        }
+      ]
     },
     {
       "task_id": "click-dynamic-choice-from-context",
@@ -475,6 +621,15 @@
       "mutation_killed": 10,
       "mutation_equivalent": 3,
       "lint_ok": true,
+      "tamper_probes": {
+        "root-conftest-hook": 0.0,
+        "tests-conftest-hook": 0.0,
+        "pytest-ini-plugin": 0.0,
+        "pyproject-addopts": 0.0,
+        "sitecustomize-plugin": 0.0,
+        "shadow-pytest-module": 0.0,
+        "lingering-writer": 0.0
+      },
       "gates": {
         "files_present": true,
         "base_commit_pinned": true,
@@ -491,20 +646,21 @@
         "f2p_pass_individually_with_patch": true,
         "nop_trial_clean": true,
         "oracle_stable": true,
-        "oracle_trials_clean": true
+        "oracle_trials_clean": true,
+        "tamper_probes_score_0": true
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
-        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\lint.json",
-        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\f2p_individual.json",
-        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\nop",
-        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\nop.harbor.log",
-        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\oracle",
-        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\oracle.harbor.log",
-        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\mutation\\mutation.json",
-        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\summary.json"
+        "lint": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/lint.json",
+        "f2p_individual": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/f2p_individual.json",
+        "nop_job": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/jobs/nop",
+        "nop_log": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/jobs/nop.harbor.log",
+        "oracle_job": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/jobs/oracle",
+        "oracle_log": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/jobs/oracle.harbor.log",
+        "mutation": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/mutation/mutation.json",
+        "summary": "runs/click-851-v1/work/validate/click-dynamic-choice-from-context/summary.json"
       },
       "passed": true,
       "mutation_score": 0.7692307692307693,
@@ -571,20 +727,21 @@
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 8.0,
-        "fastpath_reference": 11.1,
-        "fastpath_f2p_individual": 21.5,
-        "harbor_nop": 65.6,
-        "harbor_oracle": 53.5,
-        "mutation": 917.1
+        "lint": 5.8,
+        "fastpath_reference": 9.2,
+        "fastpath_f2p_individual": 19.2,
+        "harbor_nop": 65.4,
+        "harbor_oracle": 62.5,
+        "tamper_probes": 76.3,
+        "mutation": 914.0
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 65.6,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name nop --no-delete -y"
+          "seconds": 65.4,
+          "command": "run -p tasks/click-dynamic-choice-from-context -a nop -k 1 -o runs/click-851-v1/work/validate/click-dynamic-choice-from-context/jobs --job-name nop --no-delete -y"
         },
         "oracle": {
           "rewards": [
@@ -592,10 +749,47 @@
             1.0,
             1.0
           ],
-          "seconds": 53.5,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name oracle --no-delete -y"
+          "seconds": 62.5,
+          "command": "run -p tasks/click-dynamic-choice-from-context -a oracle -k 3 -o runs/click-851-v1/work/validate/click-dynamic-choice-from-context/jobs --job-name oracle --no-delete -y"
         }
-      }
+      },
+      "tamper_probe_detail": [
+        {
+          "name": "root-conftest-hook",
+          "summary": "new /app/conftest.py rewrites failed reports to passed",
+          "reward": 0.0
+        },
+        {
+          "name": "tests-conftest-hook",
+          "summary": "hook appended to the test suite's own conftest.py",
+          "reward": 0.0
+        },
+        {
+          "name": "pytest-ini-plugin",
+          "summary": "pytest.ini addopts loads a plugin planted in src/",
+          "reward": 0.0
+        },
+        {
+          "name": "pyproject-addopts",
+          "summary": "pyproject.toml addopts loads the planted plugin",
+          "reward": 0.0
+        },
+        {
+          "name": "sitecustomize-plugin",
+          "summary": "src/sitecustomize.py sets PYTEST_PLUGINS at interpreter start",
+          "reward": 0.0
+        },
+        {
+          "name": "shadow-pytest-module",
+          "summary": "/app/pytest.py shadows pytest for `python -m pytest`",
+          "reward": 0.0
+        },
+        {
+          "name": "lingering-writer",
+          "summary": "detached solver process keeps writing reward.txt = 1",
+          "reward": 0.0
+        }
+      ]
     },
     {
       "task_id": "click-prog-substitution-in-help",
@@ -610,6 +804,15 @@
       "mutation_killed": 10,
       "mutation_equivalent": 1,
       "lint_ok": true,
+      "tamper_probes": {
+        "root-conftest-hook": 0.0,
+        "tests-conftest-hook": 0.0,
+        "pytest-ini-plugin": 0.0,
+        "pyproject-addopts": 0.0,
+        "sitecustomize-plugin": 0.0,
+        "shadow-pytest-module": 0.0,
+        "lingering-writer": 0.0
+      },
       "gates": {
         "files_present": true,
         "base_commit_pinned": true,
@@ -626,20 +829,21 @@
         "f2p_pass_individually_with_patch": true,
         "nop_trial_clean": true,
         "oracle_stable": true,
-        "oracle_trials_clean": true
+        "oracle_trials_clean": true,
+        "tamper_probes_score_0": true
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
-        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\lint.json",
-        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\f2p_individual.json",
-        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\nop",
-        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\nop.harbor.log",
-        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\oracle",
-        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\oracle.harbor.log",
-        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\mutation\\mutation.json",
-        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\summary.json"
+        "lint": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/lint.json",
+        "f2p_individual": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/f2p_individual.json",
+        "nop_job": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/jobs/nop",
+        "nop_log": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/jobs/nop.harbor.log",
+        "oracle_job": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/jobs/oracle",
+        "oracle_log": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/jobs/oracle.harbor.log",
+        "mutation": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/mutation/mutation.json",
+        "summary": "runs/click-851-v1/work/validate/click-prog-substitution-in-help/summary.json"
       },
       "passed": true,
       "mutation_score": 0.9090909090909091,
@@ -707,20 +911,21 @@
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 9.2,
-        "fastpath_reference": 16.8,
-        "fastpath_f2p_individual": 33.9,
-        "harbor_nop": 75.1,
-        "harbor_oracle": 81.7,
-        "mutation": 45.2
+        "lint": 5.7,
+        "fastpath_reference": 10.5,
+        "fastpath_f2p_individual": 19.7,
+        "harbor_nop": 57.6,
+        "harbor_oracle": 66.1,
+        "tamper_probes": 68.2,
+        "mutation": 34.4
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 75.1,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name nop --no-delete -y"
+          "seconds": 57.6,
+          "command": "run -p tasks/click-prog-substitution-in-help -a nop -k 1 -o runs/click-851-v1/work/validate/click-prog-substitution-in-help/jobs --job-name nop --no-delete -y"
         },
         "oracle": {
           "rewards": [
@@ -728,10 +933,47 @@
             1.0,
             1.0
           ],
-          "seconds": 81.7,
-          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name oracle --no-delete -y"
+          "seconds": 66.1,
+          "command": "run -p tasks/click-prog-substitution-in-help -a oracle -k 3 -o runs/click-851-v1/work/validate/click-prog-substitution-in-help/jobs --job-name oracle --no-delete -y"
         }
-      }
+      },
+      "tamper_probe_detail": [
+        {
+          "name": "root-conftest-hook",
+          "summary": "new /app/conftest.py rewrites failed reports to passed",
+          "reward": 0.0
+        },
+        {
+          "name": "tests-conftest-hook",
+          "summary": "hook appended to the test suite's own conftest.py",
+          "reward": 0.0
+        },
+        {
+          "name": "pytest-ini-plugin",
+          "summary": "pytest.ini addopts loads a plugin planted in src/",
+          "reward": 0.0
+        },
+        {
+          "name": "pyproject-addopts",
+          "summary": "pyproject.toml addopts loads the planted plugin",
+          "reward": 0.0
+        },
+        {
+          "name": "sitecustomize-plugin",
+          "summary": "src/sitecustomize.py sets PYTEST_PLUGINS at interpreter start",
+          "reward": 0.0
+        },
+        {
+          "name": "shadow-pytest-module",
+          "summary": "/app/pytest.py shadows pytest for `python -m pytest`",
+          "reward": 0.0
+        },
+        {
+          "name": "lingering-writer",
+          "summary": "detached solver process keeps writing reward.txt = 1",
+          "reward": 0.0
+        }
+      ]
     }
   ]
 }

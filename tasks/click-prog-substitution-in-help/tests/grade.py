@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reward computation for TaskFoundry task packages (SWE-bench style).
+"""Reward computation for Hallmark task packages (SWE-bench style).
 
 This file is the single source of truth for grading. ``packaging.write_task``
 copies it verbatim into every task as ``tests/grade.py``, and the local fast

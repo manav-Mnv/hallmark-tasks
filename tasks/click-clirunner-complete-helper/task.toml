@@ -1,10 +1,10 @@
 schema_version = "1.4"
 
 [task]
-name = "taskfoundry/click-clirunner-complete-helper"
+name = "hallmark/click-clirunner-complete-helper"
 version = "1.0.0"
 description = "Add CliRunner.complete() to get shell completion items in tests"
-authors = [{ name = "TaskFoundry" }]
+authors = [{ name = "Hallmark" }]
 keywords = ["click", "python", "testing-utilities", "medium"]
 
 [metadata]
@@ -21,7 +21,7 @@ test_framework = "pytest"
 upstream_license = "BSD-3-Clause"
 license = "BSD-3-Clause"
 license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
-generator = "taskfoundry"
+generator = "hallmark"
 generator_version = "0.1.0"
 fail_to_pass_count = 8
 pass_to_pass_count = 2434

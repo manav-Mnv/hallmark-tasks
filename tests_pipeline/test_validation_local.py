@@ -1,6 +1,6 @@
 """Docker fast path on the smoke fixture. Slow (~1 min with a warm image).
 
-Opt in with ``TASKFOUNDRY_DOCKER_TESTS=1``; skipped otherwise.
+Opt in with ``HALLMARK_DOCKER_TESTS=1``; skipped otherwise.
 """
 
 from __future__ import annotations
@@ -11,16 +11,16 @@ from pathlib import Path
 
 import pytest
 
-from taskfoundry.config import load_profile
-from taskfoundry.models import load_draft
-from taskfoundry.validation import local
-from taskfoundry.validation.grading import compute_reward
+from hallmark.config import load_profile
+from hallmark.models import load_draft
+from hallmark.validation import local
+from hallmark.validation.grading import compute_reward
 
 ROOT = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("TASKFOUNDRY_DOCKER_TESTS") != "1" or shutil.which("docker") is None,
-    reason="set TASKFOUNDRY_DOCKER_TESTS=1 (needs Docker)",
+    os.environ.get("HALLMARK_DOCKER_TESTS") != "1" or shutil.which("docker") is None,
+    reason="set HALLMARK_DOCKER_TESTS=1 (needs Docker)",
 )
 
 

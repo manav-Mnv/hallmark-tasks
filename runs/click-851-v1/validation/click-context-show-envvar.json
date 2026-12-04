@@ -11,6 +11,15 @@
   "mutation_killed": 8,
   "mutation_equivalent": 5,
   "lint_ok": true,
+  "tamper_probes": {
+    "root-conftest-hook": 0.0,
+    "tests-conftest-hook": 0.0,
+    "pytest-ini-plugin": 0.0,
+    "pyproject-addopts": 0.0,
+    "sitecustomize-plugin": 0.0,
+    "shadow-pytest-module": 0.0,
+    "lingering-writer": 0.0
+  },
   "gates": {
     "files_present": true,
     "base_commit_pinned": true,
@@ -27,19 +36,20 @@
     "f2p_pass_individually_with_patch": true,
     "nop_trial_clean": true,
     "oracle_stable": true,
-    "oracle_trials_clean": true
+    "oracle_trials_clean": true,
+    "tamper_probes_score_0": true
   },
   "notes": [
     "lint: accepted by design: ['shared-verifier']"
   ],
   "log_paths": {
-    "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\lint.json",
-    "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\f2p_individual.json",
-    "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop",
-    "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop.harbor.log",
-    "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle",
-    "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle.harbor.log",
-    "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\mutation\\mutation.json",
-    "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\summary.json"
+    "lint": "runs/click-851-v1/work/validate/click-context-show-envvar/lint.json",
+    "f2p_individual": "runs/click-851-v1/work/validate/click-context-show-envvar/f2p_individual.json",
+    "nop_job": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/nop",
+    "nop_log": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/nop.harbor.log",
+    "oracle_job": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/oracle",
+    "oracle_log": "runs/click-851-v1/work/validate/click-context-show-envvar/jobs/oracle.harbor.log",
+    "mutation": "runs/click-851-v1/work/validate/click-context-show-envvar/mutation/mutation.json",
+    "summary": "runs/click-851-v1/work/validate/click-context-show-envvar/summary.json"
   }
 }

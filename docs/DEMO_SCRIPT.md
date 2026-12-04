@@ -21,8 +21,8 @@ works.
 
 **Show:** the README title on GitHub, or the README in the editor.
 
-> "Hi, I'm Manav, and this is TaskFoundry, my entry for Track 1, Coding Task
-> Factory. TaskFoundry takes any repository at a pinned commit and produces
+> "Hi, I'm Manav, and this is Hallmark, my entry for Track 1, Coding Task
+> Factory. Hallmark takes any repository at a pinned commit and produces
 > Harbor tasks that ask an agent to build a *new* feature. Every task arrives
 > with proof that it is valid. I'll show you the factory, one task it made,
 > and the evidence."
@@ -33,7 +33,7 @@ works.
 
 ```bash
 cat repos/click.toml
-taskfoundry --help
+hallmark --help
 ```
 
 > "A repo is described by one small profile: URL, the exact commit, the test
@@ -124,10 +124,19 @@ python -c "import json;d=json.load(open('evidence/validation_matrix.json'));[pri
 > or a repeated check, so nothing a user can observe changes, and each says
 > why. That leaves one open, out of 62 that matter."
 
+**Show:** the "tamper probes" column, then `evidence/TAMPER.md`.
+
+> "We also attack our own verifier. Seven probes act like a reward-hacking
+> agent: a conftest hook that turns failures into passes, a plugin slipped in
+> through the test config, a fake pytest, a process that keeps writing a
+> perfect reward. Against a plain 'copy the tests and run pytest' verifier,
+> six of the seven earn full marks. Ours restores the tests and config from a
+> snapshot before grading, so all 35 probe runs score zero."
+
 ## 4:10–4:40 Reproducible without a key
 
 ```bash
-taskfoundry run --run-id click-851-v1 --backend replay
+hallmark run --run-id click-851-v1 --backend replay
 ```
 
 **Show:** the first log lines. You can stop it after the ideate and implement
@@ -135,7 +144,7 @@ stages start, which shows they are served from cache.
 
 > "Every model response is recorded. Replay mode re-runs the whole pipeline
 > from those recordings with no API key, so judges get the same tasks we got.
-> The whole live run cost $5.43 in model calls, about $1.09 per task, and every call is logged per stage."
+> The whole live run cost $7.00 in model calls, about $1.40 per task, and every call is logged per stage."
 
 ## 4:40–5:00 Close
 
@@ -143,9 +152,9 @@ stages start, which shows they are served from cache.
 
 > "To sum up: five new-feature tasks for click, each on a different axis, each
 > checked for novelty against upstream, and each proven with nop, oracle,
-> isolation and mutation checks. The factory itself is repo-agnostic: a new
+> isolation, tamper and mutation checks. The factory itself is repo-agnostic: a new
 > repo needs only a new profile. The code is at
-> github.com/manav-Mnv/taskfoundry. Thanks for watching."
+> github.com/manav-Mnv/hallmark-tasks. Thanks for watching."
 
 ---
 

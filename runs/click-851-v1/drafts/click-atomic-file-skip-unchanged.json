@@ -27,7 +27,7 @@
       "open_file",
       "skip_unchanged"
     ],
-    "novelty_evidence": "catalogue F2; `File.skip_unchanged`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions; `skip_unchanged`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions; extends existing: `File.to_info_dict`, `open_file`",
+    "novelty_evidence": "catalogue F2; `File.skip_unchanged`: absent at base, absent in refs/hallmark/upstream-main, 0 issue / 0 PR mentions; `skip_unchanged`: absent at base, absent in refs/hallmark/upstream-main, 0 issue / 0 PR mentions; extends existing: `File.to_info_dict`, `open_file`",
     "scores": {
       "value": 4.0,
       "testability": 5.0,

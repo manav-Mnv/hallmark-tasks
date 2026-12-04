@@ -1,10 +1,10 @@
 schema_version = "1.4"
 
 [task]
-name = "taskfoundry/click-prog-substitution-in-help"
+name = "hallmark/click-prog-substitution-in-help"
 version = "1.0.0"
 description = "Substitute %(prog)s with the command path in help text and epilog"
-authors = [{ name = "TaskFoundry" }]
+authors = [{ name = "Hallmark" }]
 keywords = ["click", "python", "help-rendering", "medium"]
 
 [metadata]
@@ -21,7 +21,7 @@ test_framework = "pytest"
 upstream_license = "BSD-3-Clause"
 license = "BSD-3-Clause"
 license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
-generator = "taskfoundry"
+generator = "hallmark"
 generator_version = "0.1.0"
 fail_to_pass_count = 13
 pass_to_pass_count = 2434

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from taskfoundry.validation import mutation
-from taskfoundry.validation.mutation import apply_patch, build_patch, generate_mutants, parse_patch
+from hallmark.validation import mutation
+from hallmark.validation.mutation import apply_patch, build_patch, generate_mutants, parse_patch
 
 BASE = {
     "pkg/mod.py": "".join(f"line{i} = {i}\n" for i in range(1, 31)),

@@ -1,4 +1,4 @@
-# Harbor 0.25.0: verified format notes for TaskFoundry
+# Harbor 0.25.0: verified format notes for Hallmark
 
 Author: Atlas. Date: 2026-12-04.
 

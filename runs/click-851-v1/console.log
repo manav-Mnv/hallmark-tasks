@@ -52,11 +52,11 @@
 15:52:47   llm review    review         claude-sonnet-5-5 in=4974 out=2498 $0.0449
 15:52:47 == specify done in 326.0s (llm calls=27, $5.4272)
 15:52:47 == package 
-15:52:47   packaged M:\ry\Innodata\taskfoundry\tasks\click-atomic-file-skip-unchanged
-15:52:47   packaged M:\ry\Innodata\taskfoundry\tasks\click-clirunner-complete-helper
-15:52:47   packaged M:\ry\Innodata\taskfoundry\tasks\click-context-show-envvar
-15:52:47   packaged M:\ry\Innodata\taskfoundry\tasks\click-dynamic-choice-from-context
-15:52:47   packaged M:\ry\Innodata\taskfoundry\tasks\click-prog-substitution-in-help
+15:52:47   packaged tasks/click-atomic-file-skip-unchanged
+15:52:47   packaged tasks/click-clirunner-complete-helper
+15:52:47   packaged tasks/click-context-show-envvar
+15:52:47   packaged tasks/click-dynamic-choice-from-context
+15:52:47   packaged tasks/click-prog-substitution-in-help
 15:52:47 == package done in 0.3s (llm calls=27, $5.4272)
 15:52:47 == validate 
 15:59:33   click-atomic-file-skip-unchanged nop=0.0 oracle=1.0 passed=True
@@ -65,6 +65,6 @@
 16:26:36   click-dynamic-choice-from-context nop=0.0 oracle=1.0 passed=True
 16:29:54   click-prog-substitution-in-help nop=0.0 oracle=1.0 passed=True
 16:29:54 == validate done in 2226.9s (llm calls=27, $5.4272)
-16:29:54   wrote M:\ry\Innodata\taskfoundry\evidence\validation_matrix.json and M:\ry\Innodata\taskfoundry\evidence\VALIDATION.md
+16:29:54   wrote evidence/validation_matrix.json and evidence/VALIDATION.md
 16:29:54 llm totals: 27 calls (1 cached), 503232 in / 89109 out tokens, $5.4272
 EXIT 0

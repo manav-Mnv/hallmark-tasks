@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from taskfoundry.config import load_profile
-from taskfoundry.models import ValidationResult, dump, load_draft
-from taskfoundry.packaging import equivalent_mutant_claims, write_task
-from taskfoundry.validation import core, mutation
-from taskfoundry.validation.core import HISTORY_FILE, _reset_work_dir, assess_mutation
-from taskfoundry.validation.mutation import build_patch, generate_mutants
-from taskfoundry.validation.report import build_matrix, format_mutation, render_markdown
+from hallmark.config import load_profile
+from hallmark.models import ValidationResult, dump, load_draft
+from hallmark.packaging import equivalent_mutant_claims, write_task
+from hallmark.validation import core, mutation
+from hallmark.validation.core import HISTORY_FILE, _reset_work_dir, assess_mutation
+from hallmark.validation.mutation import build_patch, generate_mutants
+from hallmark.validation.report import build_matrix, format_mutation, render_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -218,7 +218,7 @@ def test_report_quality_does_not_change_verdict(tmp_path):
 
 
 def test_load_results_roundtrip(tmp_path):
-    from taskfoundry.validation.report import load_results
+    from hallmark.validation.report import load_results
 
     r = ValidationResult(task_id="t", nop_reward=0.0, oracle_reward=1.0, mutation_equivalent=3)
     dump(r, tmp_path / "validation_result.json")
@@ -226,3 +226,18 @@ def test_load_results_roundtrip(tmp_path):
     raw["future_field"] = 1
     (tmp_path / "validation_result.json").write_text(json.dumps(raw))
     assert load_results([tmp_path / "validation_result.json"])[0].mutation_equivalent == 3
+
+
+def test_relativize_strips_the_machine_root_everywhere():
+    from hallmark.validation.report import relativize
+
+    win = r"M:\ry\Innodata\repo"
+    data = {"log": win + r"\runs\r1\work\summary.json",
+            "cmd": ["run -p " + win + r"\tasks\t1 -a nop -k 1"],
+            "root": win, "fwd": "M:/ry/Innodata/repo/tasks/a", "n": 3}
+    assert relativize(data, win) == {"log": "runs/r1/work/summary.json",
+                                     "cmd": ["run -p tasks/t1 -a nop -k 1"],
+                                     "root": ".", "fwd": "tasks/a", "n": 3}
+    text = "/home/u/repo/tasks/t1 and /home/u/repo; /home/u/repository"
+    assert relativize(text, "/home/u/repo") == "tasks/t1 and .; /home/u/repository"
+    assert relativize(data, None) is data

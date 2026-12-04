@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from taskfoundry.config import load_profile
-from taskfoundry.models import load_draft
-from taskfoundry.packaging import dumps_toml, grading_source, write_task
-from taskfoundry.validation.core import leaked_test_names, load_task, structural_gates
+from hallmark.config import load_profile
+from hallmark.models import load_draft
+from hallmark.packaging import dumps_toml, grading_source, write_task
+from hallmark.validation.core import leaked_test_names, load_task, structural_gates
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests_pipeline" / "fixtures" / "smoke_draft.json"
@@ -57,7 +57,7 @@ def test_everything_is_lf(task_dir):
 def test_task_toml(task_dir, profile, draft):
     cfg = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8"))
     assert cfg["schema_version"] == "1.4"
-    assert cfg["task"]["name"] == f"taskfoundry/{draft.task_id}"
+    assert cfg["task"]["name"] == f"hallmark/{draft.task_id}"
     assert cfg["verifier"]["environment_mode"] == "shared"
     assert cfg["agent"]["user"] == "agent"
     meta = cfg["metadata"]
@@ -138,3 +138,30 @@ def test_dumps_toml_roundtrip():
         "metadata": {"quote": 'he said "hi"\n', "n": 3, "f": 1.5, "ok": True, "nested": {"x": 1}},
     }
     assert tomllib.loads(dumps_toml(doc)) == doc
+
+
+def test_verifier_snapshot_and_harness_reset(task_dir, profile):
+    docker = (task_dir / "environment" / "Dockerfile").read_text(encoding="utf-8")
+    # snapshot is taken as root, before the solver account owns /app
+    assert docker.index("/opt/verifier/pristine") < docker.index("useradd")
+    assert "for p in tests pyproject.toml setup.cfg tox.ini pytest.ini .pytest.ini conftest.py;" in docker
+    test_sh = (task_dir / "tests" / "test.sh").read_text(encoding="utf-8")
+    reset = test_sh.index("/opt/verifier/protected.txt")
+    assert reset < test_sh.index("cp -R /tests/feature_tests/. /app/") < test_sh.index("python -m pytest")
+    for needle in ("-name conftest.py", "-name sitecustomize.py", "-name pytest.ini", "-name '*.pth'",
+                   "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "PYTHONSAFEPATH=1", "PYTHONNOUSERSITE=1",
+                   "unset PYTHONPATH", "id -u agent", "kill -KILL"):
+        assert needle in test_sh, needle
+    assert "$$" not in test_sh
+
+
+def test_protected_paths(profile):
+    from hallmark.packaging import protected_paths
+
+    assert protected_paths(profile)[0] == "tests"
+    profile.extra["verifier_protected"] = ["tests/", "setup.cfg", "tests"]
+    assert protected_paths(profile) == ["tests", "setup.cfg"]
+    for bad in (["../etc"], ["a b"], ["$(id)"]):
+        profile.extra["verifier_protected"] = bad
+        with pytest.raises(ValueError):
+            protected_paths(profile)

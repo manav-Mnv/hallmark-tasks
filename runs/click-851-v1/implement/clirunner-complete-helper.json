@@ -20,7 +20,7 @@
     "public_api": [
       "CliRunner.complete"
     ],
-    "novelty_evidence": "catalogue F3; `CliRunner.complete`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions",
+    "novelty_evidence": "catalogue F3; `CliRunner.complete`: absent at base, absent in refs/hallmark/upstream-main, 0 issue / 0 PR mentions",
     "scores": {
       "value": 4.0,
       "testability": 5.0,

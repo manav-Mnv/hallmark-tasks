@@ -23,7 +23,7 @@
       "Context",
       "Option"
     ],
-    "novelty_evidence": "catalogue F4; `Context.show_envvar`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions; extends existing: `Context`, `Option`",
+    "novelty_evidence": "catalogue F4; `Context.show_envvar`: absent at base, absent in refs/hallmark/upstream-main, 0 issue / 0 PR mentions; extends existing: `Context`, `Option`",
     "scores": {
       "value": 3.0,
       "testability": 5.0,

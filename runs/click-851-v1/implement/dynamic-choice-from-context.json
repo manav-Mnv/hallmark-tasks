@@ -27,7 +27,7 @@
       "Choice.get_choices",
       "Choice.to_info_dict"
     ],
-    "novelty_evidence": "catalogue F1; `Choice.get_choices`: absent at base, absent in refs/taskfoundry/upstream-main, 1 issue / 0 PR mentions; extends existing: `Choice`, `Choice.to_info_dict`",
+    "novelty_evidence": "catalogue F1; `Choice.get_choices`: absent at base, absent in refs/hallmark/upstream-main, 1 issue / 0 PR mentions; extends existing: `Choice`, `Choice.to_info_dict`",
     "scores": {
       "value": 5.0,
       "testability": 5.0,

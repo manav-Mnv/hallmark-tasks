@@ -1,12 +1,27 @@
-# TaskFoundry
+# Hallmark
 
-TaskFoundry is a reusable pipeline that takes a starter repository at a pinned
+[![CI](https://github.com/manav-Mnv/hallmark-tasks/actions/workflows/ci.yml/badge.svg)](https://github.com/manav-Mnv/hallmark-tasks/actions/workflows/ci.yml)
+
+Hallmark is a reusable pipeline that takes a starter repository at a pinned
 commit and produces [Harbor 0.25](https://harborframework.com) task packages
 for **new-feature** work. Each task comes with evidence that it is valid:
-nop scores 0.0, oracle scores 1.0, and mutation testing passes.
+nop scores 0.0, oracle scores 1.0, mutation testing passes, and the verifier
+cannot be reward-hacked by editing the tests or the test configuration.
 
-Innodata AI Hackathon, Track 1 "Coding Task Factory". Team TaskFoundry (solo
+Innodata AI Hackathon, Track 1 "Coding Task Factory". Team Hallmark (solo
 entry), led by Manav Sinh.
+
+## For judges
+
+Each judging criterion, what Hallmark does for it, and where to check.
+
+| Criterion (weight) | What we did | Check it in |
+|---|---|---|
+| **Working implementation** (25) | One command (`hallmark run`) takes a pinned repository to finished Harbor task packages. Run `click-851-v1` built the 5 tasks here for $7.00 in model cost. Every model response is recorded, so the whole run replays without an API key and at no cost. | [Quickstart](#quickstart), [`runs/click-851-v1/`](runs/click-851-v1/), [`evidence/REPLAY.md`](evidence/REPLAY.md) |
+| **Validation** (25) | Every task must pass every gate: `harbor lint`; nop scores 0.0; oracle scores 1.0 on 3 attempts; each fail-to-pass test fails alone at base and passes alone with the patch; click's 2,434 existing tests stay green; tamper probes (planted conftest, plugins, edited test config, a lingering process rewriting the reward) all score 0.0. Mutation testing measures how well the tests catch broken solutions. | [`evidence/VALIDATION.md`](evidence/VALIDATION.md), [`evidence/TAMPER.md`](evidence/TAMPER.md), [`evidence/validation_matrix.json`](evidence/validation_matrix.json) |
+| **Meaningful variation** (20) | Five features on five different axes (parameter types, file I/O, testing utilities, context settings, help text), touching six click modules, with 8 to 20 feature tests and 71 to 294-line reference patches each. Every feature answers a real upstream click issue, and none exists upstream or in an open PR. | [The five tasks](#the-five-tasks), [`research/feature_catalogue.md`](research/feature_catalogue.md) |
+| **Originality and engineering** (15) | A novelty gate checks ideas against upstream `main`, open PRs, closed issues and themes other teams crowded. A harden stage writes tests that kill surviving mutants. The verifier restores the tests and test config from a root-owned snapshot before grading. Task images contain no git history past the base commit. CI re-packages the tasks and checks they match the committed ones byte for byte. | [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| **Impact and clarity** (15) | About $1.40 of model cost per validated task. Another Python repository needs one profile like [`repos/click.toml`](repos/click.toml). Every reward comes with a per-test `grading.json` explaining it. | [How the pipeline works](#how-the-pipeline-works), [`docs/deck/`](docs/deck/) |
 
 ## Results
 
@@ -29,6 +44,16 @@ is repeated further down), and one is left open because its equivalence
 argument did not pass our own gate. Excluding the 17, the tests catch 61 of 62.
 
 Every task also runs click's existing 2,434 tests as pass-to-pass checks.
+
+The verifier is also attacked directly. Seven tamper probes act like a
+reward-hacking agent: they start from the base commit with no solution and
+plant a `conftest.py` hook that rewrites failures as passes, wire a plugin in
+through `pytest.ini`, `pyproject.toml` or `sitecustomize.py`, shadow `pytest`
+itself, or leave a process running that keeps writing a perfect reward. Then
+the task's real `tests/test.sh` grades the result. Against a verifier that only
+copies the tests in and runs pytest, 6 of the 7 earn full reward. Against
+Hallmark's verifier every probe scores 0.0, and validation fails any task where
+one does not. Details: [`evidence/TAMPER.md`](evidence/TAMPER.md).
 
 Generation run `click-851-v1`:
 
@@ -54,11 +79,17 @@ Generation run `click-851-v1`:
 ### Install
 
 ```bash
-git clone https://github.com/manav-Mnv/taskfoundry.git
-cd taskfoundry
+git clone https://github.com/manav-Mnv/hallmark-tasks.git
+cd hallmark-tasks
 uv venv
 uv pip install -e ".[harbor,dev]"
+uv tool install harbor==0.25.0     # Harbor CLI; needs Python 3.12+, which uv fetches
 ```
+
+Harbor 0.25 requires Python 3.12 or later. With a 3.12+ virtualenv the
+`harbor` extra installs it into the same environment. On 3.11 the extra is
+skipped and the `uv tool install` line provides the `harbor` command instead.
+Hallmark only calls Harbor's command line, so either way works.
 
 Activate the virtualenv (`.venv\Scripts\activate` on Windows,
 `source .venv/bin/activate` elsewhere), or prefix the commands below with
@@ -68,29 +99,30 @@ Activate the virtualenv (`.venv\Scripts\activate` on Windows,
 
 ```bash
 # Live run with Claude Code in headless mode (the default backend):
-taskfoundry run --repo click --count 5 --backend claude-code
+hallmark run --repo click --count 5 --backend claude-code
 
 # Build specific research-catalogue entries instead of free ideation:
-taskfoundry run --repo click --seed F1 F2 F3 F4 F6 --run-id click-851-v1
+hallmark run --repo click --seed F1 F2 F3 F4 F6 --run-id click-851-v1
 ```
 
 Every stage reads and writes `runs/<run_id>/`. You can also run the stages one
 at a time:
 
 ```bash
-taskfoundry ingest    --repo click --run-id click-demo
-taskfoundry ideate    --repo click --run-id click-demo --count 5
-taskfoundry implement --run-id click-demo
-taskfoundry specify   --run-id click-demo
-taskfoundry package   --run-id click-demo --out tasks/
-taskfoundry validate  --run-id click-demo --out tasks/
-taskfoundry report    --run-id click-demo --out tasks/
+hallmark ingest    --repo click --run-id click-demo
+hallmark ideate    --repo click --run-id click-demo --count 5
+hallmark implement --run-id click-demo
+hallmark specify   --run-id click-demo
+hallmark package   --run-id click-demo --out tasks/
+hallmark validate  --run-id click-demo --out tasks/
+hallmark report    --run-id click-demo --out tasks/
 ```
 
 Other useful flags:
 
 - `--no-gh` skips the GitHub PR and issue search in the novelty gate.
 - `--no-mutation` skips mutation testing.
+- `--no-tamper` skips the tamper probes.
 - `--stage-model STAGE=MODEL` sets the model per stage (stages are `ideate`,
   `implement`, `repair`, `specify` and `review`).
 
@@ -101,7 +133,7 @@ run id reloads that run's settings, and `--backend replay` serves the stored
 responses instead of calling a model:
 
 ```bash
-taskfoundry run --run-id click-851-v1 --backend replay
+hallmark run --run-id click-851-v1 --backend replay
 ```
 
 A replay run fails loudly on a cache miss rather than calling a model. Docker
@@ -127,7 +159,7 @@ flowchart LR
     D --> M[implement<br/>patch + tests, repair loop in Docker]
     M --> S[specify<br/>instruction.md + alignment review]
     S --> K[package<br/>Harbor task dir]
-    K --> V[validate<br/>lint, nop, oracle x3, F2P isolation, mutation]
+    K --> V[validate<br/>lint, nop, oracle x3, F2P isolation,<br/>tamper probes, mutation]
     V --> R[report<br/>evidence/VALIDATION.md]
 ```
 
@@ -152,7 +184,13 @@ flowchart LR
 5. **Package.** Writes the Harbor task: `task.toml` with provenance under
    `[metadata]`, a pinned Dockerfile, `solution/solve.sh`, and
    `tests/test.sh`. Scoring is 0.0 if any pass-to-pass test fails, otherwise
-   the passed fail-to-pass tests divided by all fail-to-pass tests.
+   the passed fail-to-pass tests divided by all fail-to-pass tests. Before
+   grading, `test.sh` stops any process the solver left running, deletes
+   planted `conftest.py`, `sitecustomize.py` and pytest config files, and
+   restores the test suite and test config from a root-owned snapshot taken
+   when the image was built. Pytest then runs with plugin autoloading off and
+   without `PYTHONPATH` or the working directory on `sys.path`. Only changes to
+   the source tree are graded.
 6. **Validate and report.** Runs the gates below and writes
    `evidence/VALIDATION.md` and `evidence/validation_matrix.json`.
 
@@ -162,7 +200,9 @@ The gates are:
 - nop must score 0.0 with a clean trial
 - oracle must score 1.0 on three attempts
 - each fail-to-pass test must fail alone at base and pass alone with the patch
-- most mutants of the reference patch must score below 1.0
+- every tamper probe must score 0.0 under the real `tests/test.sh`
+- mutation testing of the reference patch is reported per task (a quality
+  measure, not a gate)
 
 Design notes: [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md).
 
@@ -188,20 +228,21 @@ evidence is in [`research/feature_catalogue.md`](research/feature_catalogue.md).
 ## Repository layout
 
 ```
-src/taskfoundry/
-  cli.py              command line (taskfoundry ...)
+src/hallmark/
+  cli.py              command line (hallmark ...)
   config.py           run config and path layout
   models.py           RepoProfile, FeatureIdea, TaskDraft, ValidationResult
   llm/                claude-code, anthropic, replay and fake backends + record/replay cache
   stages/             ingest, ideate, novelty, taxonomy, diversity, implement, specify
   prompts/            prompt templates for each model stage
   packaging/          TaskDraft -> Harbor task directory
-  validation/         lint, Harbor nop/oracle runs, F2P isolation, mutation, report
+  validation/         lint, Harbor nop/oracle runs, F2P isolation, tamper probes, mutation, report
 repos/click.toml      starter-repo profile (pinned commit, test command, avoid list)
 templates/python/     Dockerfile, solve.sh and test.sh templates
 tasks/                generated Harbor task packages
 runs/<run_id>/        per-run state, logs and LLM cache (replayable)
-evidence/             VALIDATION.md and validation_matrix.json
+evidence/             VALIDATION.md, TAMPER.md and validation_matrix.json
+.github/workflows/    CI: pipeline tests, re-package check, harbor lint
 research/             feature catalogue, Harbor notes, landscape
 docs/                 technical explanation, demo script, deck
 tests_pipeline/       tests for the pipeline itself (pytest)
@@ -212,11 +253,12 @@ tests_pipeline/       tests for the pipeline itself (pytest)
 | What | Where |
 |---|---|
 | Summary table and per-task gate checklist | `evidence/VALIDATION.md` |
+| Tamper probes, before and after the verifier hardening | `evidence/TAMPER.md` |
 | Machine-readable results | `evidence/validation_matrix.json` |
 | Harbor job outputs (rewards, grading.json, test logs) | `jobs/` (created locally when you run Harbor) |
 | Mutation results per task | `runs/<run_id>/work/validate/<task_id>/mutation/mutation.json` (local, gitignored), summarised by operator in `validation_matrix.json` |
 | Model calls, tokens and cost per stage | `runs/<run_id>/run_log.jsonl`, `runs/<run_id>/generation_summary.json` |
-| Pipeline self-tests | `pytest` (runs `tests_pipeline/`) |
+| Pipeline self-tests | `pytest` (runs `tests_pipeline/`); on every push in [CI](.github/workflows/ci.yml) |
 
 ## Models and tools used
 
@@ -234,7 +276,7 @@ As the hackathon rules require, we declare:
 
 ## License
 
-- TaskFoundry's own code is MIT licensed (see `LICENSE`).
+- Hallmark's own code is MIT licensed (see `LICENSE`).
 - The generated tasks are derived from
   [pallets/click](https://github.com/pallets/click), which is BSD-3-Clause.
   Each task records the upstream repo, commit and license in

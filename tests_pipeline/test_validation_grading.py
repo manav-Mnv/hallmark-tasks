@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from taskfoundry.validation import grading
-from taskfoundry.validation.grading import compute_reward, parse_junit
+from hallmark.validation import grading
+from hallmark.validation.grading import compute_reward, parse_junit
 
 F2P = ["tests/test_new.py::test_a", "tests/test_new.py::test_b[x]", "tests/test_new.py::TestC::test_c"]
 P2P = ["tests/test_old.py::test_1", "tests/test_old.py::test_2"]

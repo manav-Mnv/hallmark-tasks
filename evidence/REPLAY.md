@@ -12,9 +12,9 @@ that cache (a miss is an error, never a silent live call).
 3. Ran the generation stages with the replay backend and the Docker runner:
 
    ```bash
-   taskfoundry ideate    --run-id click-851-v1 --backend replay --seed F1 F2 F3 F4 F6 --count 5
-   taskfoundry implement --run-id click-851-v1 --backend replay --runner docker
-   taskfoundry specify   --run-id click-851-v1 --backend replay
+   hallmark ideate    --run-id click-851-v1 --backend replay --seed F1 F2 F3 F4 F6 --count 5
+   hallmark implement --run-id click-851-v1 --backend replay --runner docker
+   hallmark specify   --run-id click-851-v1 --backend replay
    ```
 
 4. Compared each regenerated draft with the committed one.
@@ -47,7 +47,7 @@ values that change on every run:
 +E        +  where ... os.stat_result(..., st_ino=458920, ..., st_mtime=1796382245, ...)
 ```
 
-Fix (`src/taskfoundry/llm/cache.py`): the model still sees the real text, but
+Fix (`src/hallmark/llm/cache.py`): the model still sees the real text, but
 the cache key is computed over `canonical_prompt()`, which masks `st_*` stat
 fields, `0x…` addresses, integers of 9+ digits, durations and pytest temp-dir
 counters. Records keep the original prompt, so `rekey()` migrated the existing
@@ -63,7 +63,7 @@ it:
    their state before hardening (commit `4997632`), and `runs/click-851-v1/harden/`
    was deleted. The clone had no `work/` directory, so the mutation survivors
    were regenerated from scratch in Docker, not read from a previous run.
-2. `taskfoundry harden --run-id click-851-v1 --backend replay`
+2. `hallmark harden --run-id click-851-v1 --backend replay`
 3. Each hardened draft was compared byte-for-byte with the committed one.
 
 | Task | survivors | killed by new tests | equivalent | still surviving | draft |

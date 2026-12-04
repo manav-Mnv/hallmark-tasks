@@ -8,11 +8,11 @@ from dataclasses import asdict
 from test_stages_implement import GOOD_TESTS, TEST_PATH, salutation_idea
 from test_stages_support import make_ctx, mini  # noqa: F401  (fixture)
 
-from taskfoundry.llm import FakeBackend
-from taskfoundry.models import load_draft
-from taskfoundry.stages import specify
-from taskfoundry.stages.common import write_json
-from taskfoundry.stages.implement import BuildResult
+from hallmark.llm import FakeBackend
+from hallmark.models import load_draft
+from hallmark.stages import specify
+from hallmark.stages.common import write_json
+from hallmark.stages.implement import BuildResult
 
 GOOD_SPEC = """# Custom salutations
 

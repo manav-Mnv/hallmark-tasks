@@ -23,6 +23,5 @@
     "F6"
   ],
   "catalogue": "research/feature_catalogue.md",
-  "out_dir": "tasks/",
-  "root": "M:\\ry\\Innodata\\taskfoundry"
+  "out_dir": "tasks/"
 }

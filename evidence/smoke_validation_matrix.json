@@ -50,14 +50,14 @@
         "1 surviving mutant(s), see report: m030-int-off-by-one src/click/types.py line 948: 0 -> 1"
       ],
       "log_paths": {
-        "lint": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\lint.json",
-        "f2p_individual": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\f2p_individual.json",
-        "nop_job": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs\\nop",
-        "nop_log": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs\\nop.harbor.log",
-        "oracle_job": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs\\oracle",
-        "oracle_log": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs\\oracle.harbor.log",
-        "mutation": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\mutation\\mutation.json",
-        "summary": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\summary.json"
+        "lint": "_validation/click-smoke-bytesize/lint.json",
+        "f2p_individual": "_validation/click-smoke-bytesize/f2p_individual.json",
+        "nop_job": "_validation/click-smoke-bytesize/jobs/nop",
+        "nop_log": "_validation/click-smoke-bytesize/jobs/nop.harbor.log",
+        "oracle_job": "_validation/click-smoke-bytesize/jobs/oracle",
+        "oracle_log": "_validation/click-smoke-bytesize/jobs/oracle.harbor.log",
+        "mutation": "_validation/click-smoke-bytesize/mutation/mutation.json",
+        "summary": "_validation/click-smoke-bytesize/summary.json"
       },
       "passed": true,
       "mutation_score": 0.9696969696969697,
@@ -115,7 +115,7 @@
             0.0
           ],
           "seconds": 64.7,
-          "command": "run -p M:\\ry\\Innodata\\workspace\\smoke\\click-smoke-bytesize -a nop -k 1 -o M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs --job-name nop --no-delete -y"
+          "command": "run -p click-smoke-bytesize -a nop -k 1 -o _validation/click-smoke-bytesize/jobs --job-name nop --no-delete -y"
         },
         "oracle": {
           "rewards": [
@@ -124,7 +124,7 @@
             1.0
           ],
           "seconds": 78.1,
-          "command": "run -p M:\\ry\\Innodata\\workspace\\smoke\\click-smoke-bytesize -a oracle -k 3 -o M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs --job-name oracle --no-delete -y"
+          "command": "run -p click-smoke-bytesize -a oracle -k 3 -o _validation/click-smoke-bytesize/jobs --job-name oracle --no-delete -y"
         }
       }
     }
