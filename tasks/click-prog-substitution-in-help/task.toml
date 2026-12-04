@@ -1,0 +1,53 @@
+schema_version = "1.4"
+
+[task]
+name = "taskfoundry/click-prog-substitution-in-help"
+version = "1.0.0"
+description = "Substitute %(prog)s with the command path in help text and epilog"
+authors = [{ name = "TaskFoundry" }]
+keywords = ["click", "python", "help-rendering", "medium"]
+
+[metadata]
+task_id = "click-prog-substitution-in-help"
+title = "Substitute %(prog)s with the command path in help text and epilog"
+category = "help-rendering"
+difficulty = "medium"
+repo_name = "click"
+repo_url = "https://github.com/pallets/click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+test_framework = "pytest"
+upstream_license = "BSD-3-Clause"
+license = "BSD-3-Clause"
+license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
+generator = "taskfoundry"
+generator_version = "0.1.0"
+fail_to_pass_count = 9
+pass_to_pass_count = 2434
+solution_files = ["src/click/core.py"]
+test_files = ["tests/test_feature_prog_substitution_in_help.py"]
+public_api = ["Command.format_help_text", "Command.format_epilog", "Command.get_short_help_str"]
+repo = "click"
+run_id = "click-851-v1"
+test_runner = "docker"
+implementation_notes = ["- Substitution is a literal `str.replace` in a private `_substitute_prog` helper, which skips computing `command_path` when the text has no `%(prog)s`. Text without the placeholder therefore renders byte-for-byte as before.\n- `get_short_help_str` has no context today, so it gains an optional keyword-only-by-convention `ctx` (after `limit`, keeping existing positional callers working). Substitution happens before truncation, so the length limit applies to the rendered text. An explicit `short_help` is never substituted, per spec.\n- Listings and completions build a sub-context with the *registered* name, so aliases show the real path. To do this, `_make_sub_context` gains an optional `info_name`; existing callers are unchanged.\n- The feature has no raising path. The \"error path\" test pins the guarantee that stray `%` sequences (`%d`, `%(name)s`, a trailing `%`) render verbatim instead of raising, as `%`-formatting would.\n- A changelog entry for the next minor release is left to the release process, since only `src/click/` may change.", "- **Test fix:** In `test_no_parent_uses_command_name`, I removed the leading `\"\\n\"` from the expected output. `HelpFormatter.write_paragraph()` only adds a blank line when the buffer is non-empty, so a fresh formatter never starts with one. The test still checks the feature: the base codebase would leave `%(prog)s` unreplaced and fail it.\n- **Source:** No changes to `src/click/core.py`. The substitution produced the correct text; only the test's whitespace expectation was wrong."]
+backend = "claude-code"
+
+[metadata.harbor]
+
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+user = "root"
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+build_timeout_sec = 1200.0
+os = "linux"

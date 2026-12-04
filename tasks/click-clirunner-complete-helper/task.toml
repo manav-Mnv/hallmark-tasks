@@ -1,0 +1,53 @@
+schema_version = "1.4"
+
+[task]
+name = "taskfoundry/click-clirunner-complete-helper"
+version = "1.0.0"
+description = "Add CliRunner.complete() to get shell completion items in tests"
+authors = [{ name = "TaskFoundry" }]
+keywords = ["click", "python", "testing-utilities", "medium"]
+
+[metadata]
+task_id = "click-clirunner-complete-helper"
+title = "Add CliRunner.complete() to get shell completion items in tests"
+category = "testing-utilities"
+difficulty = "medium"
+repo_name = "click"
+repo_url = "https://github.com/pallets/click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+test_framework = "pytest"
+upstream_license = "BSD-3-Clause"
+license = "BSD-3-Clause"
+license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
+generator = "taskfoundry"
+generator_version = "0.1.0"
+fail_to_pass_count = 8
+pass_to_pass_count = 2434
+solution_files = ["src/click/testing.py"]
+test_files = ["tests/test_feature_clirunner_complete_helper.py"]
+public_api = ["CliRunner.complete"]
+repo = "click"
+run_id = "click-851-v1"
+test_runner = "docker"
+implementation_notes = ["- `ShellComplete` is imported locally inside `complete()` (and `CompletionItem` only under `TYPE_CHECKING`), mirroring how `testing.py` avoids importing `core` at module load to prevent import cycles.\n- `args` is always copied into a fresh `list`, so callers' sequences are never mutated and tuples work; `ShellComplete` itself calls `args.copy()`, which requires a list.\n- The base `ShellComplete` class is used directly with the fixed `_CLICK_COMPLETE` var; only `get_completions()` is called, so no shell-specific formatting or `source()` is involved.\n- No `catch_exceptions` and no extra validation: `invoke()` doesn't validate `args` either, and callback errors are meant to surface verbatim for assertions. Marked `versionadded:: 8.6` as the next feature release after 8.5.1."]
+backend = "claude-code"
+
+[metadata.harbor]
+
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+user = "root"
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+build_timeout_sec = 1200.0
+os = "linux"

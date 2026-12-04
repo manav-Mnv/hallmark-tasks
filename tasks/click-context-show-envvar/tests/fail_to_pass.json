@@ -1,0 +1,18 @@
+[
+  "tests/test_feature_context_show_envvar.py::test_auto_envvar_prefix_follows_context_setting",
+  "tests/test_feature_context_show_envvar.py::test_context_settings_show_envvar_in_help",
+  "tests/test_feature_context_show_envvar.py::test_context_show_envvar_attribute_and_option_default",
+  "tests/test_feature_context_show_envvar.py::test_context_show_envvar_inherited_from_parent[False]",
+  "tests/test_feature_context_show_envvar.py::test_context_show_envvar_inherited_from_parent[True]",
+  "tests/test_feature_context_show_envvar.py::test_empty_envvar_not_shown_with_context_setting[]",
+  "tests/test_feature_context_show_envvar.py::test_empty_envvar_not_shown_with_context_setting[envvar0]",
+  "tests/test_feature_context_show_envvar.py::test_error_hint_follows_context_setting",
+  "tests/test_feature_context_show_envvar.py::test_group_context_settings_inherited_by_subcommand_help",
+  "tests/test_feature_context_show_envvar.py::test_help_record_resolution[False-True-expected3]",
+  "tests/test_feature_context_show_envvar.py::test_help_record_resolution[None-False-expected1]",
+  "tests/test_feature_context_show_envvar.py::test_help_record_resolution[None-None-expected2]",
+  "tests/test_feature_context_show_envvar.py::test_help_record_resolution[None-True-expected0]",
+  "tests/test_feature_context_show_envvar.py::test_help_record_resolution[True-False-expected4]",
+  "tests/test_feature_context_show_envvar.py::test_info_dict_does_not_report_show_envvar",
+  "tests/test_feature_context_show_envvar.py::test_missing_option_error_lists_envvar_from_context"
+]

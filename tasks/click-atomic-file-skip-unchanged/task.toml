@@ -1,0 +1,53 @@
+schema_version = "1.4"
+
+[task]
+name = "taskfoundry/click-atomic-file-skip-unchanged"
+version = "1.0.0"
+description = "Add skip_unchanged to atomic file writes so identical content leaves the target untouched"
+authors = [{ name = "TaskFoundry" }]
+keywords = ["click", "python", "io-resources", "medium"]
+
+[metadata]
+task_id = "click-atomic-file-skip-unchanged"
+title = "Add skip_unchanged to atomic file writes so identical content leaves the target untouched"
+category = "io-resources"
+difficulty = "medium"
+repo_name = "click"
+repo_url = "https://github.com/pallets/click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+test_framework = "pytest"
+upstream_license = "BSD-3-Clause"
+license = "BSD-3-Clause"
+license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
+generator = "taskfoundry"
+generator_version = "0.1.0"
+fail_to_pass_count = 18
+pass_to_pass_count = 2434
+solution_files = ["src/click/_compat.py", "src/click/types.py", "src/click/utils.py"]
+test_files = ["tests/test_feature_atomic_file_skip_unchanged.py"]
+public_api = ["File.skip_unchanged", "File.to_info_dict", "open_file", "skip_unchanged"]
+repo = "click"
+run_id = "click-851-v1"
+test_runner = "docker"
+implementation_notes = ["- The comparison happens in `_AtomicFile.close()` after the temp file is flushed and closed, on the bytes on disk. Text mode is therefore compared after encoding and newline translation. A size check runs first, then a chunked byte comparison. Any `OSError` while comparing (for example, the target is missing) counts as \"changed\", which falls back to the existing `os.replace` path.\n- I wrote a small private comparison helper instead of using `filecmp.cmp`. `filecmp.cmp` keeps a stat-signature cache, which could in principle return a stale result.\n- `skip_unchanged` is keyword-only everywhere. The `ValueError` is raised at each entry point the spec names (`open_stream`, `open_file`, `File.__init__`, `_LazyFile.__init__`) before any file is created, so the `-` stream path rejects it too. The message is not wrapped in gettext, to match the other `ValueError`s in `open_stream`.\n- `FileInfoDict` gains `skip_unchanged`, so any existing exact-equality assertion on `File.to_info_dict()` will need the new key. The `versionchanged` notes target 8.6.0. A CHANGES entry is not included because only `src/click/` was in scope.", "- **Bug fix in `File.convert`:** the non-lazy path called `open_stream` without passing `skip_unchanged`. That is why `test_file_type_skips_identical_output[False]` failed: the target was always replaced. It now passes the flag through. I re-issued the failed edit using only the three-line `open_stream(...)` call, copied exactly from the current file.\n- **Regression in `tests/test_info_dict.py`:** that existing test expects `File().to_info_dict()` to have no extra key. Always adding `\"skip_unchanged\": False` broke it, and existing tests must not be edited.\n- **Change to the spec:** the spec asks for `\"skip_unchanged\": <bool>` always. It also says the default behaviour must stay identical to today. I chose to keep the default unchanged, so the key now appears only when it is enabled (`True`).\n- **Typing:** `FileInfoDict.skip_unchanged` is now typed `te.NotRequired[bool]`. `te` is imported only under `TYPE_CHECKING`, and `from __future__ import annotations` keeps the annotation unevaluated at runtime.\n- **Documentation:** a `versionchanged` note on `to_info_dict` records the new key.\n- **Test update:** the info-dict test now asserts the exact default dict, with no key, instead of `False`.", "- **Non-lazy `File` fix:** `File.convert` now passes `skip_unchanged` to `open_stream` on the non-lazy path. Before, only the lazy path used it, so `test_file_type_skips_identical_output[False]` replaced the target.\n- **Info-dict regression:** the existing `tests/test_info_dict.py` expects `click.File().to_info_dict()` to have no `skip_unchanged` key, and existing tests can't be edited.\n  - `File.to_info_dict` now adds `\"skip_unchanged\": True` only when the flag is enabled, so a default `File` reports exactly what it did before.\n  - `FileInfoDict.skip_unchanged` is now `te.NotRequired[bool]`. This is safe at runtime because the module uses `from __future__ import annotations`.\n  - I added a `versionchanged` note to the method docstring.\n  - **Spec deviation:** the spec says the key is always present. That can't hold without breaking the existing test, so the spec should probably be updated to match.\n- **New tests:** `test_skip_unchanged_requires_atomic` now also covers `open_stream` directly and `_LazyFile` construction, both of which the spec requires to raise."]
+backend = "claude-code"
+
+[metadata.harbor]
+
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+user = "root"
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+build_timeout_sec = 1200.0
+os = "linux"

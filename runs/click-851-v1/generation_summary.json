@@ -1,0 +1,17 @@
+{
+  "run_id": "click-851-v1",
+  "llm": {
+    "calls": 27,
+    "cached_calls": 1,
+    "input_tokens": 503232,
+    "output_tokens": 89109,
+    "cost_usd": 5.427231999999999
+  },
+  "drafts": [
+    "click-atomic-file-skip-unchanged",
+    "click-clirunner-complete-helper",
+    "click-context-show-envvar",
+    "click-dynamic-choice-from-context",
+    "click-prog-substitution-in-help"
+  ]
+}

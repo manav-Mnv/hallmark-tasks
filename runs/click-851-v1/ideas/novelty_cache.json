@@ -1,0 +1,408 @@
+{
+  "Choice": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [
+      {
+        "number": 928,
+        "state": "open",
+        "title": "dynamic choice options",
+        "url": "https://github.com/pallets/click/issues/928"
+      },
+      {
+        "number": 3923,
+        "state": "closed",
+        "title": "[rejected AI] Choice fails with unhashable choices such as dataclasses",
+        "url": "https://github.com/pallets/click/issues/3923"
+      },
+      {
+        "number": 3010,
+        "state": "open",
+        "title": "Impossible to get single newlines in help text",
+        "url": "https://github.com/pallets/click/issues/3010"
+      },
+      {
+        "number": 2875,
+        "state": "open",
+        "title": "Method used to build prompts under the hood does not allow for full format customization",
+        "url": "https://github.com/pallets/click/issues/2875"
+      },
+      {
+        "number": 3895,
+        "state": "closed",
+        "title": "[rejected AI] `Choice.shell_complete` Unicode case-folding mismatch under `case_sensitive=False`",
+        "url": "https://github.com/pallets/click/issues/3895"
+      }
+    ],
+    "prs": [
+      {
+        "number": 2880,
+        "state": "open",
+        "title": "Add format customization flow to `click.prompt` and `click.confirm` via `PromptBuilder` class",
+        "url": "https://github.com/pallets/click/pull/2880"
+      },
+      {
+        "number": 3867,
+        "state": "closed",
+        "title": "[rejected AI] add unit test suite for Choice case-insensitive option matching",
+        "url": "https://github.com/pallets/click/pull/3867"
+      },
+      {
+        "number": 2784,
+        "state": "open",
+        "title": "Allow adding dynamic parameters to every Context",
+        "url": "https://github.com/pallets/click/pull/2784"
+      },
+      {
+        "number": 3924,
+        "state": "open",
+        "title": "Parser rewrite 2",
+        "url": "https://github.com/pallets/click/pull/3924"
+      },
+      {
+        "number": 2526,
+        "state": "closed",
+        "title": "Annotate choices for Choice as Collection",
+        "url": "https://github.com/pallets/click/pull/2526"
+      }
+    ]
+  },
+  "Choice.get_choices": {
+    "at_base": false,
+    "upstream": false,
+    "searched": true,
+    "issues": [
+      {
+        "number": 2047,
+        "state": "closed",
+        "title": "`fzf` choice support",
+        "url": "https://github.com/pallets/click/issues/2047"
+      }
+    ],
+    "prs": []
+  },
+  "Choice.to_info_dict": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [],
+    "prs": []
+  },
+  "File.skip_unchanged": {
+    "at_base": false,
+    "upstream": false,
+    "searched": true,
+    "issues": [],
+    "prs": []
+  },
+  "File.to_info_dict": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [],
+    "prs": []
+  },
+  "open_file": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [
+      {
+        "number": 3847,
+        "state": "open",
+        "title": "More private utilities that need to be marked and public api deprecated",
+        "url": "https://github.com/pallets/click/issues/3847"
+      },
+      {
+        "number": 3903,
+        "state": "closed",
+        "title": "Atomic file writes replace the original file when the context exits with an exception",
+        "url": "https://github.com/pallets/click/issues/3903"
+      },
+      {
+        "number": 3824,
+        "state": "closed",
+        "title": "[rejected AI] Atomic `open_file`: path-based `chmod` can follow a symlink, and a failed `chmod` leaks the fd",
+        "url": "https://github.com/pallets/click/issues/3824"
+      },
+      {
+        "number": 2106,
+        "state": "closed",
+        "title": "`open_file` doesn't handle `Path(\"-\")`",
+        "url": "https://github.com/pallets/click/issues/2106"
+      },
+      {
+        "number": 1250,
+        "state": "closed",
+        "title": "open_file(..., 'x', atomic=True) error is misleading",
+        "url": "https://github.com/pallets/click/issues/1250"
+      }
+    ],
+    "prs": [
+      {
+        "number": 3918,
+        "state": "merged",
+        "title": "The parameter receives an open file object, not a path",
+        "url": "https://github.com/pallets/click/pull/3918"
+      },
+      {
+        "number": 3825,
+        "state": "closed",
+        "title": "[rejected AI] atomic open_file: set mode via fchmod and close fd on failure (#3824)",
+        "url": "https://github.com/pallets/click/pull/3825"
+      },
+      {
+        "number": 2107,
+        "state": "merged",
+        "title": "`open_file` handles `pathlib.Path(\"-\")`",
+        "url": "https://github.com/pallets/click/pull/2107"
+      },
+      {
+        "number": 1400,
+        "state": "merged",
+        "title": "Preserve expected permissions in atomic open_file",
+        "url": "https://github.com/pallets/click/pull/1400"
+      },
+      {
+        "number": 1382,
+        "state": "closed",
+        "title": "WIP: Set permissions for atomic open_file()",
+        "url": "https://github.com/pallets/click/pull/1382"
+      }
+    ]
+  },
+  "skip_unchanged": {
+    "at_base": false,
+    "upstream": false,
+    "searched": true,
+    "issues": [],
+    "prs": []
+  },
+  "CliRunner.complete": {
+    "at_base": false,
+    "upstream": false,
+    "searched": true,
+    "issues": [],
+    "prs": []
+  },
+  "Context.show_envvar": {
+    "at_base": false,
+    "upstream": false,
+    "searched": true,
+    "issues": [],
+    "prs": []
+  },
+  "Context": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [
+      {
+        "number": 2303,
+        "state": "open",
+        "title": "Context different in `click.pass_context`  and `shell_complete`",
+        "url": "https://github.com/pallets/click/issues/2303"
+      },
+      {
+        "number": 680,
+        "state": "open",
+        "title": "Subcommand path from a top/root context",
+        "url": "https://github.com/pallets/click/issues/680"
+      },
+      {
+        "number": 2493,
+        "state": "open",
+        "title": "Make `click.Context` generic for `obj`",
+        "url": "https://github.com/pallets/click/issues/2493"
+      },
+      {
+        "number": 473,
+        "state": "open",
+        "title": "The leftover arguments are empty in Click 6.0 Context",
+        "url": "https://github.com/pallets/click/issues/473"
+      },
+      {
+        "number": 2783,
+        "state": "open",
+        "title": "Allow attaching dynamic parameters to contexts",
+        "url": "https://github.com/pallets/click/issues/2783"
+      }
+    ],
+    "prs": [
+      {
+        "number": 2784,
+        "state": "open",
+        "title": "Allow adding dynamic parameters to every Context",
+        "url": "https://github.com/pallets/click/pull/2784"
+      },
+      {
+        "number": 3896,
+        "state": "merged",
+        "title": "Add `context_settings` parameter to `CliRunner.invoke`",
+        "url": "https://github.com/pallets/click/pull/3896"
+      },
+      {
+        "number": 3924,
+        "state": "open",
+        "title": "Parser rewrite 2",
+        "url": "https://github.com/pallets/click/pull/3924"
+      },
+      {
+        "number": 3827,
+        "state": "open",
+        "title": "Require a parameter name to be a non-keyword Python identifier",
+        "url": "https://github.com/pallets/click/pull/3827"
+      },
+      {
+        "number": 3905,
+        "state": "merged",
+        "title": "Remove issue and PR references outside the changelog",
+        "url": "https://github.com/pallets/click/pull/3905"
+      }
+    ]
+  },
+  "Option": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [
+      {
+        "number": 2847,
+        "state": "open",
+        "title": "Long option completion with = broken",
+        "url": "https://github.com/pallets/click/issues/2847"
+      },
+      {
+        "number": 928,
+        "state": "open",
+        "title": "dynamic choice options",
+        "url": "https://github.com/pallets/click/issues/928"
+      },
+      {
+        "number": 3914,
+        "state": "open",
+        "title": "`show_envvar=True` Drops Environment Variable from Error Messages When Using `auto_envvar_prefix`",
+        "url": "https://github.com/pallets/click/issues/3914"
+      },
+      {
+        "number": 3652,
+        "state": "open",
+        "title": "Automatically append ellipsis (`...`) to metavars when `multiple=True` in options",
+        "url": "https://github.com/pallets/click/issues/3652"
+      },
+      {
+        "number": 742,
+        "state": "open",
+        "title": "Allow for prohibiting the no-blank way of specifying short option with option argument",
+        "url": "https://github.com/pallets/click/issues/742"
+      }
+    ],
+    "prs": [
+      {
+        "number": 3924,
+        "state": "open",
+        "title": "Parser rewrite 2",
+        "url": "https://github.com/pallets/click/pull/3924"
+      },
+      {
+        "number": 3827,
+        "state": "open",
+        "title": "Require a parameter name to be a non-keyword Python identifier",
+        "url": "https://github.com/pallets/click/pull/3827"
+      },
+      {
+        "number": 2924,
+        "state": "merged",
+        "title": "Convert options docs to md.",
+        "url": "https://github.com/pallets/click/pull/2924"
+      },
+      {
+        "number": 2784,
+        "state": "open",
+        "title": "Allow adding dynamic parameters to every Context",
+        "url": "https://github.com/pallets/click/pull/2784"
+      },
+      {
+        "number": 3821,
+        "state": "merged",
+        "title": "Add `Option.get_help_spec` to extract the help's left part of an hidden option",
+        "url": "https://github.com/pallets/click/pull/3821"
+      }
+    ]
+  },
+  "Command.format_help_text": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [
+      {
+        "number": 1223,
+        "state": "closed",
+        "title": "How to refer to the script name in doc text ? ",
+        "url": "https://github.com/pallets/click/issues/1223"
+      },
+      {
+        "number": 1189,
+        "state": "closed",
+        "title": "Add module version to help page",
+        "url": "https://github.com/pallets/click/issues/1189"
+      },
+      {
+        "number": 1218,
+        "state": "closed",
+        "title": "Better control of reflowing for lists",
+        "url": "https://github.com/pallets/click/issues/1218"
+      },
+      {
+        "number": 255,
+        "state": "closed",
+        "title": "autodoc params wrap poorly in --help and helptext is duplicated",
+        "url": "https://github.com/pallets/click/issues/255"
+      }
+    ],
+    "prs": [
+      {
+        "number": 3423,
+        "state": "merged",
+        "title": "Add missing space between option help text and deprecation label",
+        "url": "https://github.com/pallets/click/pull/3423"
+      }
+    ]
+  },
+  "Command.format_epilog": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [
+      {
+        "number": 2655,
+        "state": "closed",
+        "title": "Allow passing callable as help epilog ",
+        "url": "https://github.com/pallets/click/issues/2655"
+      }
+    ],
+    "prs": []
+  },
+  "Command.get_short_help_str": {
+    "at_base": true,
+    "upstream": true,
+    "searched": true,
+    "issues": [
+      {
+        "number": 3176,
+        "state": "closed",
+        "title": "Enhancement: Make shell completion descriptions use terminal width instead of fixed 45-character limit",
+        "url": "https://github.com/pallets/click/issues/3176"
+      }
+    ],
+    "prs": [
+      {
+        "number": 3423,
+        "state": "merged",
+        "title": "Add missing space between option help text and deprecation label",
+        "url": "https://github.com/pallets/click/pull/3423"
+      }
+    ]
+  }
+}

@@ -1,0 +1,180 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..c723014 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -112,6 +112,20 @@ def _format_deprecated_label(deprecated: bool | str) -> str:
+     return f"({label})"
+ 
+ 
++def _substitute_prog(text: str, ctx: Context) -> str:
++    """Replace every literal ``%(prog)s`` in help text with the command
++    path of ``ctx``.
++
++    This is a plain string replacement, not ``%``-formatting, so any other
++    ``%`` character is left untouched and the substitution can never raise.
++    ``%%(prog)s`` is not an escape: its inner ``%(prog)s`` is replaced too.
++    """
++    if "%(prog)s" not in text:
++        return text
++
++    return text.replace("%(prog)s", ctx.command_path)
++
++
+ def _format_deprecated_suffix(deprecated: bool | str) -> str:
+     """Return the trailing reason for a ``DeprecationWarning`` message,
+     prefixed with a space, or an empty string when no reason was given.
+@@ -842,13 +856,22 @@ class Context:
+         """
+         return self.command.get_help(self)
+ 
+-    def _make_sub_context(self, command: Command) -> Context:
++    def _make_sub_context(
++        self, command: Command, info_name: str | None = None
++    ) -> Context:
+         """Create a new context of the same type as this context, but
+         for a new command.
+ 
++        :param command: The command of the new context.
++        :param info_name: The name the command is invoked as. Defaults to
++            the command's own name.
++
+         :meta private:
+         """
+-        return type(self)(command, info_name=command.name, parent=self)
++        if info_name is None:
++            info_name = command.name
++
++        return type(self)(command, info_name=info_name, parent=self)
+ 
+     @t.overload
+     def invoke(
+@@ -1240,19 +1263,43 @@ class Command:
+         self.format_help(ctx, formatter)
+         return formatter.getvalue().rstrip("\n")
+ 
+-    def get_short_help_str(self, limit: int = 45) -> str:
++    def get_short_help_str(self, limit: int = 45, ctx: Context | None = None) -> str:
+         """Gets short help for the command or makes it by shortening the
+         long help string.
++
++        :param limit: The maximum length of short help derived from
++            :attr:`help`.
++        :param ctx: The context of this command. When given and the short
++            help is derived from :attr:`help`, every ``%(prog)s`` in it is
++            replaced with :attr:`Context.command_path` before shortening.
++            An explicit :attr:`short_help` is never substituted.
++
++        .. versionchanged:: 8.6.0
++            Added the ``ctx`` parameter and ``%(prog)s`` substitution.
+         """
++        substitute = ctx is not None and not self.short_help
++
+         if self.short_help:
+             text = inspect.cleandoc(self.short_help)
+         elif self.help:
+-            text = _make_default_short_help(self.help, limit)
++            help_text = self.help
++
++            if substitute:
++                assert ctx is not None
++                help_text = _substitute_prog(help_text, ctx)
++
++            text = _make_default_short_help(help_text, limit)
+         else:
+             text = ""
+ 
+         if self.deprecated:
+-            text = f"{text} {_format_deprecated_label(self.deprecated)}"
++            label = _format_deprecated_label(self.deprecated)
++
++            if substitute:
++                assert ctx is not None
++                label = _substitute_prog(label, ctx)
++
++            text = f"{text} {label}"
+ 
+         return text.strip()
+ 
+@@ -1276,7 +1323,15 @@ class Command:
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Writes the help text to the formatter if it exists."""
++        """Writes the help text to the formatter if it exists.
++
++        Every literal ``%(prog)s`` in the text is replaced with
++        :attr:`Context.command_path`, the way ``argparse`` does. Other ``%``
++        characters are left untouched.
++
++        .. versionchanged:: 8.6.0
++            ``%(prog)s`` is replaced with the command path.
++        """
+         if self.help is not None:
+             # truncate the help text to the first form feed
+             text = inspect.cleandoc(self.help).partition("\f")[0]
+@@ -1287,6 +1342,8 @@ class Command:
+             label = _format_deprecated_label(self.deprecated)
+             text = f"{text} {label}" if text else label
+ 
++        text = _substitute_prog(text, ctx)
++
+         if text:
+             formatter.write_paragraph()
+ 
+@@ -1319,9 +1376,16 @@ class Command:
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Writes the epilog into the formatter if it exists."""
++        """Writes the epilog into the formatter if it exists.
++
++        Every literal ``%(prog)s`` in the epilog is replaced with
++        :attr:`Context.command_path`.
++
++        .. versionchanged:: 8.6.0
++            ``%(prog)s`` is replaced with the command path.
++        """
+         if self.epilog:
+-            epilog = inspect.cleandoc(self.epilog)
++            epilog = _substitute_prog(inspect.cleandoc(self.epilog), ctx)
+             formatter.write_paragraph()
+ 
+             with formatter.indentation():
+@@ -1453,7 +1517,12 @@ class Command:
+ 
+             if isinstance(ctx.command, Group) and ctx.command.chain:
+                 results.extend(
+-                    CompletionItem(name, help=command.get_short_help_str())
++                    CompletionItem(
++                        name,
++                        help=command.get_short_help_str(
++                            ctx=ctx._make_sub_context(command, name)
++                        ),
++                    )
+                     for name, command in _complete_visible_commands(ctx, incomplete)
+                     if name not in ctx._protected_args
+                 )
+@@ -1996,7 +2065,8 @@ class Group(Command):
+ 
+             rows = []
+             for subcommand, cmd in commands:
+-                help = cmd.get_short_help_str(limit)
++                sub_ctx = ctx._make_sub_context(cmd, subcommand)
++                help = cmd.get_short_help_str(limit, ctx=sub_ctx)
+                 rows.append((subcommand, help))
+ 
+             if rows:
+@@ -2124,7 +2194,12 @@ class Group(Command):
+         from click.shell_completion import CompletionItem
+ 
+         results = [
+-            CompletionItem(name, help=command.get_short_help_str())
++            CompletionItem(
++                name,
++                help=command.get_short_help_str(
++                    ctx=ctx._make_sub_context(command, name)
++                ),
++            )
+             for name, command in _complete_visible_commands(ctx, incomplete)
+         ]
+         results.extend(super().shell_complete(ctx, incomplete))

@@ -1,0 +1,20 @@
+[
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_changed_content_replaces_target[empty]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_changed_content_replaces_target[longer]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_changed_content_replaces_target[same-size]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_changed_content_replaces_target[shorter]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_file_attribute_and_info_dict",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_file_type_replaces_changed_output[False]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_file_type_replaces_changed_output[True]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_file_type_skips_identical_output[False]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_file_type_skips_identical_output[True]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_identical_binary_content_leaves_target_untouched",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_identical_text_content_leaves_target_untouched",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_missing_target_is_created",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[File]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[_LazyFile]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[open_file-lazy]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[open_file]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[open_stream]",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_text_compared_on_encoded_bytes"
+]

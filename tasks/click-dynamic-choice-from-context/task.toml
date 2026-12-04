@@ -1,0 +1,53 @@
+schema_version = "1.4"
+
+[task]
+name = "taskfoundry/click-dynamic-choice-from-context"
+version = "1.0.0"
+description = "Allow click.Choice to resolve its choices from a callable at use time"
+authors = [{ name = "TaskFoundry" }]
+keywords = ["click", "python", "param-types", "medium"]
+
+[metadata]
+task_id = "click-dynamic-choice-from-context"
+title = "Allow click.Choice to resolve its choices from a callable at use time"
+category = "param-types"
+difficulty = "medium"
+repo_name = "click"
+repo_url = "https://github.com/pallets/click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+test_framework = "pytest"
+upstream_license = "BSD-3-Clause"
+license = "BSD-3-Clause"
+license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
+generator = "taskfoundry"
+generator_version = "0.1.0"
+fail_to_pass_count = 10
+pass_to_pass_count = 2434
+solution_files = ["src/click/termui.py", "src/click/types.py"]
+test_files = ["tests/test_feature_dynamic_choice_from_context.py"]
+public_api = ["Choice", "Choice.get_choices", "Choice.to_info_dict"]
+repo = "click"
+run_id = "click-851-v1"
+test_runner = "docker"
+implementation_notes = ["- A Choice is dynamic only when `callable(choices)` is true and the value is not iterable. This narrows the spec's plain `callable(choices)` test on purpose. An `Enum` class is both callable and iterable, so `Choice(MyEnum)` must stay static; otherwise its existing behaviour would break.\n- For a dynamic Choice, `self.choices` is an empty tuple and `get_choices(ctx)` is the source of truth. `__repr__` shows the callable instead of `[]`.\n- Each use calls `get_choices`, and nothing is cached. On a failed `convert`, the callable therefore runs once for matching and once more for `get_invalid_choice_message`, which is public and keeps its signature.\n- The invalid-choice plural form is now based on the number of resolved choices, not `len(self.choices)`. Static output is the same.\n- `termui._build_prompt` resolves the choices with `get_current_context(silent=True)`. Option prompts receive the command context, which is pushed during `parse_args`, and a bare `click.prompt` call receives `None`."]
+backend = "claude-code"
+
+[metadata.harbor]
+
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+user = "root"
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+build_timeout_sec = 1200.0
+os = "linux"

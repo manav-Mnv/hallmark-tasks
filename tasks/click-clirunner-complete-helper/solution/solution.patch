@@ -1,0 +1,71 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..5aeb311 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -21,6 +21,7 @@ if t.TYPE_CHECKING:
+     from _typeshed import ReadableBuffer
+ 
+     from .core import Command
++    from .shell_completion import CompletionItem
+ 
+ if sys.platform == "win32":
+     CaptureMode: t.TypeAlias = t.Literal["sys"]  # pyright: ignore[reportRedeclaration]
+@@ -737,6 +738,58 @@ class CliRunner:
+             exc_info=exc_info,  # type: ignore
+         )
+ 
++    def complete(
++        self,
++        cli: Command,
++        args: str | cabc.Sequence[str] | None = None,
++        incomplete: str = "",
++        *,
++        env: cabc.Mapping[str, str | None] | None = None,
++        prog_name: str | None = None,
++    ) -> list[CompletionItem[t.Any]]:
++        """Return the shell completion items for a command line, without
++        going through a shell-specific completion script or output format.
++
++        This runs the same machinery as real shell completion, so hidden
++        commands and options are excluded, ``help`` is filled in for each
++        item, and ``cli.context_settings`` are honored. Completion runs
++        inside :meth:`isolation`, so environment variables given in ``env``
++        are visible to the command and restored afterwards.
++
++        Exceptions raised by ``shell_complete`` callbacks are not caught.
++
++        .. code-block:: python
++
++            items = runner.complete(cli, ["sub"], "--na")
++            assert [item.value for item in items] == ["--name"]
++
++        :param cli: The command to complete.
++        :param args: The arguments that come before the word being
++            completed. It may be given as a sequence or a string. When given
++            as a string it is split with :func:`shlex.split`.
++        :param incomplete: The partial word being completed.
++        :param env: The environment overrides.
++        :param prog_name: The program name to use. Defaults to
++            :meth:`get_default_prog_name`.
++
++        .. versionadded:: 8.6
++        """
++        from .shell_completion import ShellComplete
++
++        if args is None:
++            args = []
++        elif isinstance(args, str):
++            args = shlex.split(args)
++        else:
++            args = list(args)
++
++        if prog_name is None:
++            prog_name = self.get_default_prog_name(cli)
++
++        with self.isolation(env=env):
++            comp = ShellComplete(cli, {}, prog_name, "_CLICK_COMPLETE")
++            return comp.get_completions(args, incomplete)
++
+     @contextlib.contextmanager
+     def isolated_filesystem(
+         self, temp_dir: str | os.PathLike[str] | None = None

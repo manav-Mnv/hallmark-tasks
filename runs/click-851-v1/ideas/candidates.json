@@ -1,0 +1,168 @@
+[
+  {
+    "idea_id": "dynamic-choice-from-context",
+    "title": "Allow click.Choice to resolve its choices from a callable at use time",
+    "category": "param-types",
+    "user_story": "As a CLI author whose valid choices depend on runtime state (a config file, a project directory, or an earlier option), I want to pass a callable to click.Choice so the choices are computed when needed. Today I must write a custom ParamType and lose Choice's normalisation, metavar, completion and error message.",
+    "behaviour": [
+      "`Choice(choices)` accepts either an iterable (unchanged behaviour) or a callable `fn(ctx: Context | None) -> Iterable`. A callable is detected with `callable(choices)`; any other value is treated as a static iterable exactly as before.",
+      "New public method `Choice.get_choices(ctx: Context | None) -> tuple`. For a static Choice it returns `self.choices`. For a dynamic Choice it calls `fn(ctx)` and returns `tuple(result)`.",
+      "`get_choices` calls the callable again on every use and caches nothing, so a change in state between two calls is visible in the second result.",
+      "`convert`, `get_metavar`, `shell_complete`, the invalid-choice message and `case_sensitive` normalisation all use `get_choices(ctx)` instead of reading `self.choices` directly. The invalid-choice messages are unchanged: `\"{value!r} is not one of {choices}.\"`, or `\"{value!r} is not {choice}.\"` when there is exactly one choice.",
+      "With `case_sensitive=False`, normalisation is applied to the choices returned by `get_choices(ctx)` for that call, and the original (un-normalised) choice is returned as the converted value, as for a static Choice.",
+      "The callable receives the `Context` for the parameter being processed, so `ctx.params` holds the parameters already processed. Click processes eager parameters first, then the rest in command-line order. With `--env prod --target X`, the choices for `--target` can therefore depend on `--env`.",
+      "When a context is not available (for example `get_metavar` or `shell_complete` called without one), the callable receives `ctx=None`. The callable must therefore tolerate `None`.",
+      "`Choice.to_info_dict()` for a dynamic Choice returns `\"choices\": None`, alongside the existing `case_sensitive` key. The output for a static Choice is unchanged.",
+      "In a prompt with `show_choices=True`, `termui.prompt` lists `get_choices(ctx)`, where `ctx` is the current context from `get_current_context(silent=True)` and may be `None`. Static Choice prompts are unchanged.",
+      "If the callable raises, the exception propagates unchanged and is not wrapped in `BadParameter`.",
+      "If the callable returns an empty iterable, every value fails with the normal invalid-choice `BadParameter`.",
+      "Typing stays coherent: `Choice[_ValueT_co]` and `ChoiceInfoDict` keep working for static choices, and the `choices` key of `ChoiceInfoDict` allows `None`."
+    ],
+    "touched_modules": [
+      "src/click/types.py",
+      "src/click/termui.py"
+    ],
+    "public_api": [
+      "Choice",
+      "Choice.get_choices",
+      "Choice.to_info_dict"
+    ],
+    "novelty_evidence": "catalogue F1; `Choice.get_choices`: absent at base, absent in refs/taskfoundry/upstream-main, 1 issue / 0 PR mentions; extends existing: `Choice`, `Choice.to_info_dict`",
+    "scores": {
+      "value": 5.0,
+      "testability": 5.0,
+      "quality": 1.0,
+      "min_distance": 1.0,
+      "rank": 0
+    }
+  },
+  {
+    "idea_id": "atomic-file-skip-unchanged",
+    "title": "Add skip_unchanged to atomic file writes so identical content leaves the target untouched",
+    "category": "io-resources",
+    "user_story": "As the author of a build or codegen tool, I write output files atomically, but replacing the file with identical content still bumps its mtime. That triggers make, file watchers and rsync for nothing. I want `click.File(\"w\", atomic=True, skip_unchanged=True)` to leave the target untouched when the bytes would not change.",
+    "behaviour": [
+      "New keyword-only parameter `skip_unchanged: bool = False` on `click.File.__init__` (stored as `self.skip_unchanged`), `click.open_file`, `click._compat.open_stream` and `click.utils._LazyFile`. Each passes it through to the atomic file implementation (`_AtomicFile`).",
+      "On `close()` of an atomic file with `skip_unchanged=True`: if the target exists and its bytes equal the temp file's bytes, the temp file is deleted and the target is not replaced. The target's `os.stat` `st_mtime_ns` and inode stay the same.",
+      "If the target exists and its bytes differ from the temp file's bytes, the target is replaced with `os.replace` as it is today.",
+      "If the target does not exist, it is created as it is today.",
+      "Text mode works too: the comparison is made on the encoded bytes on disk, after the temp file has been flushed and closed. Content that differs only in size or only in bytes of equal length still counts as changed.",
+      "Passing `skip_unchanged=True` without `atomic=True` raises `ValueError` with exactly the message `'skip_unchanged' requires 'atomic=True'.` The check is made in `open_stream`, `open_file` and `File.__init__`, so the error surfaces at the earliest of these that is called. For `_LazyFile` it is raised on construction.",
+      "`File.to_info_dict()` gains the key `\"skip_unchanged\": <bool>` next to the existing mode and encoding keys. Inherited keys are unchanged.",
+      "With the default `skip_unchanged=False`, behaviour is identical to today.",
+      "`open_stream` continues to reject atomic `a` and `x` modes as it does today. Behaviour of the `delete` argument of `_AtomicFile.close()` is unchanged and is out of scope."
+    ],
+    "touched_modules": [
+      "src/click/_compat.py",
+      "src/click/utils.py",
+      "src/click/types.py"
+    ],
+    "public_api": [
+      "File.skip_unchanged",
+      "File.to_info_dict",
+      "open_file",
+      "skip_unchanged"
+    ],
+    "novelty_evidence": "catalogue F2; `File.skip_unchanged`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions; `skip_unchanged`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions; extends existing: `File.to_info_dict`, `open_file`",
+    "scores": {
+      "value": 4.0,
+      "testability": 5.0,
+      "quality": 0.875,
+      "min_distance": 0.924,
+      "rank": 3
+    }
+  },
+  {
+    "idea_id": "clirunner-complete-helper",
+    "title": "Add CliRunner.complete() to get shell completion items in tests",
+    "category": "testing-utilities",
+    "user_story": "As a CLI author testing my completions, I currently have to fake the `_PROG_COMPLETE` environment variables and parse shell-specific output, or import private ShellComplete machinery. I want `runner.complete(cli, \"sub --na\")` to return the completion items directly so I can assert on them.",
+    "behaviour": [
+      "New method `CliRunner.complete(cli, args=None, incomplete=\"\", *, env=None, prog_name=None) -> list[CompletionItem]`.",
+      "`args` may be a list of strings (used as given), a string (split with `shlex.split`), or `None` (treated as an empty list). `incomplete` is the partial word being completed and defaults to the empty string.",
+      "The call runs inside `self.isolation(env=env)`, so environment-variable defaults and envvar-based behaviour apply, and `env` entries are visible to the command while completing. The environment is restored afterwards.",
+      "It builds `ShellComplete(cli, {}, prog_name or self.get_default_prog_name(cli), \"_CLICK_COMPLETE\")` and returns `.get_completions(args, incomplete)`.",
+      "`cli.context_settings` are honoured, because `ShellComplete` builds the context from the command.",
+      "Hidden commands and hidden options are excluded from the result, and each item's `help` is filled exactly as in real completion (for example from a subcommand's short help or an option's help).",
+      "Exceptions raised by user `shell_complete` callbacks propagate unchanged. There is no `catch_exceptions` parameter, because the helper is intended for assertions.",
+      "The return value is a plain `list` of `CompletionItem` objects and does not depend on any shell format."
+    ],
+    "touched_modules": [
+      "src/click/testing.py"
+    ],
+    "public_api": [
+      "CliRunner.complete"
+    ],
+    "novelty_evidence": "catalogue F3; `CliRunner.complete`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions",
+    "scores": {
+      "value": 4.0,
+      "testability": 5.0,
+      "quality": 0.875,
+      "min_distance": 0.962,
+      "rank": 2
+    }
+  },
+  {
+    "idea_id": "context-show-envvar",
+    "title": "Add a context-level show_envvar setting inherited by options",
+    "category": "help-rendering",
+    "user_story": "As the author of a CLI with dozens of options that all read environment variables, I want `context_settings={\"show_envvar\": True}` to show `[env var: ...]` in help for every option at once, the same way `show_default` works, instead of repeating `show_envvar=True` on each option.",
+    "behaviour": [
+      "`Context.__init__` gains `show_envvar: bool | None = None`, stored as `ctx.show_envvar`. When it is `None` and a parent context exists, it inherits the parent's value, following the same logic as `show_default`. With no parent it stays `None`.",
+      "`Option.__init__`'s `show_envvar` default changes from `False` to `None`, meaning \"defer to the context\". An explicit `True` or `False` on the option always wins over the context setting.",
+      "`Option.get_help_extra(ctx)` includes the env var entry when the option's `show_envvar` is `True`, or when it is `None` and `ctx.show_envvar` is `True`. Otherwise it does not.",
+      "`Option.get_error_hint(ctx)` follows the same rule when listing the env var in a usage-error hint, for options with an explicit `envvar`.",
+      "Auto-prefixed env vars (`auto_envvar_prefix`) in help follow the same rule: they are shown when the option or context setting enables `show_envvar`.",
+      "Existing handling of an empty `envvar` (`[]` or `\"\"`) is unchanged: no env var is shown even when `show_envvar` is enabled by the context.",
+      "With nothing set, behaviour is unchanged: no env vars are shown in help or error hints.",
+      "`Option.to_info_dict` is unchanged and does not report `show_envvar`."
+    ],
+    "touched_modules": [
+      "src/click/core.py"
+    ],
+    "public_api": [
+      "Context.show_envvar",
+      "Context",
+      "Option"
+    ],
+    "novelty_evidence": "catalogue F4; `Context.show_envvar`: absent at base, absent in refs/taskfoundry/upstream-main, 0 issue / 0 PR mentions; extends existing: `Context`, `Option`",
+    "scores": {
+      "value": 3.0,
+      "testability": 5.0,
+      "quality": 0.75,
+      "min_distance": 0.28,
+      "rank": 4
+    }
+  },
+  {
+    "idea_id": "prog-substitution-in-help",
+    "title": "Substitute %(prog)s with the command path in help text and epilog",
+    "category": "help-rendering",
+    "user_story": "As a CLI author, I want examples in my help to show the real invoked name, as argparse does, for example `Example: %(prog)s sync --all` rendering as `mytool remote sync --all`. This keeps help correct whatever the program is installed as.",
+    "behaviour": [
+      "In a command's `help`, `epilog` and the derived short help, every literal occurrence of `%(prog)s` is replaced with `ctx.command_path`.",
+      "Replacement is a literal `str.replace`, not `%`-formatting, so any other `%` characters are left untouched and can never raise.",
+      "`%%(prog)s` is not special: it is not an escape. The text `%%(prog)s` renders as `%` followed by the command path, because the inner `%(prog)s` is replaced.",
+      "For subcommands the full command path is used, for example `cli sub`.",
+      "When help is rendered with no invoked parent, the command's own name is used, as `command_path` provides.",
+      "Substitution applies in `Command.format_help_text` and `Command.format_epilog`, and in short help produced by `get_short_help_str` when it is derived from `help`. It applies to the text after the existing deprecation handling and before wrapping.",
+      "Help text that does not contain `%(prog)s` renders exactly as before."
+    ],
+    "touched_modules": [
+      "src/click/core.py"
+    ],
+    "public_api": [
+      "Command.format_help_text",
+      "Command.format_epilog",
+      "Command.get_short_help_str"
+    ],
+    "novelty_evidence": "catalogue F6; behaviour change to existing API (no new public names); extends existing: `Command.format_help_text`, `Command.format_epilog`, `Command.get_short_help_str`",
+    "scores": {
+      "value": 3.0,
+      "testability": 4.0,
+      "quality": 0.625,
+      "min_distance": 0.983,
+      "rank": 1
+    }
+  }
+]

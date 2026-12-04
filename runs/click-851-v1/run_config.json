@@ -1,0 +1,27 @@
+{
+  "repo": "click",
+  "run_id": "click-851-v1",
+  "backend": "claude-code",
+  "model": "claude-opus-5-5",
+  "stage_models": {
+    "ideate": "claude-sonnet-5-5",
+    "review": "claude-sonnet-5-5"
+  },
+  "effort": null,
+  "count": 5,
+  "candidates_per_task": 3,
+  "max_repair_rounds": 4,
+  "max_spec_rounds": 2,
+  "min_fail_to_pass": 3,
+  "use_gh": true,
+  "seeds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F6"
+  ],
+  "catalogue": "research/feature_catalogue.md",
+  "out_dir": "tasks",
+  "root": "M:\\ry\\Innodata\\taskfoundry"
+}

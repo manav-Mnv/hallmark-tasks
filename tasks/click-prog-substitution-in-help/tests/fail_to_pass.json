@@ -1,0 +1,11 @@
+[
+  "tests/test_feature_prog_substitution_in_help.py::test_derived_short_help_in_group_listing",
+  "tests/test_feature_prog_substitution_in_help.py::test_double_percent_is_not_an_escape",
+  "tests/test_feature_prog_substitution_in_help.py::test_epilog_prog_replaced",
+  "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_with_ctx",
+  "tests/test_feature_prog_substitution_in_help.py::test_help_text_prog_replaced_with_invoked_name",
+  "tests/test_feature_prog_substitution_in_help.py::test_no_parent_uses_command_name",
+  "tests/test_feature_prog_substitution_in_help.py::test_other_percent_characters_untouched_and_never_raise",
+  "tests/test_feature_prog_substitution_in_help.py::test_subcommand_uses_full_command_path",
+  "tests/test_feature_prog_substitution_in_help.py::test_substitution_after_deprecation_label"
+]

@@ -1,0 +1,45 @@
+{
+  "task_id": "click-context-show-envvar",
+  "nop_reward": 0.0,
+  "oracle_reward": 1.0,
+  "oracle_repeats": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mutation_total": 13,
+  "mutation_killed": 8,
+  "lint_ok": true,
+  "gates": {
+    "files_present": true,
+    "base_commit_pinned": true,
+    "metadata_complete": true,
+    "verifier_shared": true,
+    "f2p_nonempty": true,
+    "p2p_nonempty": true,
+    "f2p_p2p_disjoint": true,
+    "lf_line_endings": true,
+    "instruction_no_test_leak": true,
+    "instruction_nonempty": true,
+    "reference_offline_reward_1": true,
+    "f2p_fail_individually_at_base": true,
+    "f2p_pass_individually_with_patch": true,
+    "nop_trial_clean": true,
+    "oracle_stable": true,
+    "oracle_trials_clean": true
+  },
+  "notes": [
+    "lint: accepted by design: ['shared-verifier']",
+    "surviving mutants: src/click/core.py: drop hunk 1/10; src/click/core.py: drop hunk 2/10; src/click/core.py: drop hunk 5/10; src/click/core.py: drop hunk 6/10; src/click/core.py: drop hunk 7/10"
+  ],
+  "log_paths": {
+    "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\lint.json",
+    "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\f2p_individual.json",
+    "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop",
+    "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop.harbor.log",
+    "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle",
+    "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle.harbor.log",
+    "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\mutation\\mutation.json",
+    "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\summary.json"
+  }
+}

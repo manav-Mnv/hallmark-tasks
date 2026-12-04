@@ -1,0 +1,12 @@
+[
+  "tests/test_feature_dynamic_choice_from_context.py::test_callable_exception_propagates_unchanged",
+  "tests/test_feature_dynamic_choice_from_context.py::test_case_insensitive_returns_original_choice",
+  "tests/test_feature_dynamic_choice_from_context.py::test_choices_depend_on_earlier_option",
+  "tests/test_feature_dynamic_choice_from_context.py::test_get_choices_calls_callable_and_returns_tuple",
+  "tests/test_feature_dynamic_choice_from_context.py::test_get_choices_is_not_cached",
+  "tests/test_feature_dynamic_choice_from_context.py::test_help_metavar_and_shell_complete_without_context",
+  "tests/test_feature_dynamic_choice_from_context.py::test_invalid_messages_single_and_empty",
+  "tests/test_feature_dynamic_choice_from_context.py::test_prompt_shows_dynamic_choices_with_context",
+  "tests/test_feature_dynamic_choice_from_context.py::test_prompt_without_context_passes_none",
+  "tests/test_feature_dynamic_choice_from_context.py::test_to_info_dict_dynamic"
+]

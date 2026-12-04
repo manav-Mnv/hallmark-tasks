@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_callback_exception_propagates_unchanged",
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_env_is_visible_and_restored",
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_honours_context_settings",
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_none_args_lists_visible_subcommands_with_help",
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_options_exclude_hidden_and_carry_help",
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_prog_name_default_and_override",
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_string_and_list_args_are_equivalent",
+  "tests/test_feature_clirunner_complete_helper.py::test_complete_string_args_are_split_with_shlex"
+]

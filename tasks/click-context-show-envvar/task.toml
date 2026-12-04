@@ -1,0 +1,53 @@
+schema_version = "1.4"
+
+[task]
+name = "taskfoundry/click-context-show-envvar"
+version = "1.0.0"
+description = "Add a context-level show_envvar setting inherited by options"
+authors = [{ name = "TaskFoundry" }]
+keywords = ["click", "python", "help-rendering", "medium"]
+
+[metadata]
+task_id = "click-context-show-envvar"
+title = "Add a context-level show_envvar setting inherited by options"
+category = "help-rendering"
+difficulty = "medium"
+repo_name = "click"
+repo_url = "https://github.com/pallets/click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+test_framework = "pytest"
+upstream_license = "BSD-3-Clause"
+license = "BSD-3-Clause"
+license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
+generator = "taskfoundry"
+generator_version = "0.1.0"
+fail_to_pass_count = 16
+pass_to_pass_count = 2434
+solution_files = ["src/click/core.py"]
+test_files = ["tests/test_feature_context_show_envvar.py"]
+public_api = ["Context.show_envvar", "Context", "Option"]
+repo = "click"
+run_id = "click-851-v1"
+test_runner = "docker"
+implementation_notes = ["- `Context.show_envvar` is inherited from the parent when it is not passed, the same way `show_default` already is. That keeps `context_settings` on a group in effect for all of its subcommands.\n- A new private helper, `Option._should_show_envvar(ctx)`, holds the precedence rule: an explicit option value wins, otherwise the context decides. `get_help_extra` and `get_error_hint` both use it. When `get_error_hint` gets `ctx=None`, only an explicit `show_envvar=True` shows the variable.\n- No validation was added. This matches `show_default`, which also takes any value and does not check its type.\n- No changelog entry was written because only files under `src/` may be changed. The docstrings say `versionchanged:: 8.6`."]
+backend = "claude-code"
+
+[metadata.harbor]
+
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+user = "root"
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+build_timeout_sec = 1200.0
+os = "linux"

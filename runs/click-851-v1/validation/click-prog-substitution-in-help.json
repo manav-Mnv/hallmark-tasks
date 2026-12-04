@@ -1,0 +1,45 @@
+{
+  "task_id": "click-prog-substitution-in-help",
+  "nop_reward": 0.0,
+  "oracle_reward": 1.0,
+  "oracle_repeats": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mutation_total": 11,
+  "mutation_killed": 6,
+  "lint_ok": true,
+  "gates": {
+    "files_present": true,
+    "base_commit_pinned": true,
+    "metadata_complete": true,
+    "verifier_shared": true,
+    "f2p_nonempty": true,
+    "p2p_nonempty": true,
+    "f2p_p2p_disjoint": true,
+    "lf_line_endings": true,
+    "instruction_no_test_leak": true,
+    "instruction_nonempty": true,
+    "reference_offline_reward_1": true,
+    "f2p_fail_individually_at_base": true,
+    "f2p_pass_individually_with_patch": true,
+    "nop_trial_clean": true,
+    "oracle_stable": true,
+    "oracle_trials_clean": true
+  },
+  "notes": [
+    "lint: accepted by design: ['shared-verifier']",
+    "surviving mutants: src/click/core.py: drop hunk 4/9; src/click/core.py: drop hunk 7/9; src/click/core.py: drop hunk 9/9; src/click/core.py line 1266: 45 -> 46; src/click/core.py line 1280: and -> or"
+  ],
+  "log_paths": {
+    "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\lint.json",
+    "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\f2p_individual.json",
+    "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\nop",
+    "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\nop.harbor.log",
+    "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\oracle",
+    "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\oracle.harbor.log",
+    "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\mutation\\mutation.json",
+    "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\summary.json"
+  }
+}
