@@ -17,6 +17,7 @@ override them (e.g. ``--backend replay`` to re-run with no model access).
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
@@ -152,19 +153,32 @@ def main(argv: list[str] | None = None) -> int:
     log.info("run %s  repo=%s@%s  backend=%s  model=%s", config.run_id, ctx.profile.name,
              ctx.profile.base_ref, config.backend, config.model or "default")
     command = args.command
+    exit_code = 0
     try:
         if command == "ingest":
             ingest.run(ctx)
         if command in ("ideate", "run"):
             ideate.run(ctx)
+            ideas_file = ctx.run_dir / "ideas" / "ideas.json"
+            if command == "run" and not (ideas_file.exists() and
+                                         json.loads(ideas_file.read_text("utf-8")).get("ideas")):
+                log.error("no ideas survived the gates; stopping")
+                return 3
         if command in ("implement", "run"):
             implement.run(ctx, runner_kind=args.runner, only=args.only)
         if command in ("specify", "run"):
             specify.run(ctx, only=args.only)
+            if command == "run" and not any(ctx.config.drafts_dir.glob("*.json")):
+                log.error("no task drafts were produced; stopping")
+                return 3
         if command in ("package", "run"):
             package(ctx)
         if command in ("validate", "run"):
-            validate(ctx, mutation=not args.no_mutation)
+            results = validate(ctx, mutation=not args.no_mutation)
+            failed = [r.task_id for r in results if not r.passed]
+            if failed:
+                log.error("validation failed for: %s", ", ".join(failed))
+                exit_code = 1
         if command in ("report", "run"):
             report(ctx)
     except ImportError as exc:
@@ -175,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
         log.info("llm totals: %d calls (%d cached), %d in / %d out tokens, $%.4f",
                  totals["calls"], totals["cached_calls"], totals["input_tokens"],
                  totals["output_tokens"], totals["cost_usd"])
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":
