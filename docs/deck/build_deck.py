@@ -187,8 +187,8 @@ for i, (k, v) in enumerate(rows):
         runs=[[(k, {"font": MONO, "bold": True})]], size=10, color=BLUE, margin=2, name="Task file")
     text(s, 512, y + 2, 178, 20, v, size=11, color=INK, anchor="m", name="Task file note")
 # bottom stat band
-stats = [("5", "new-feature tasks", BLUE), ("61", "feature tests written", BLUE),
-         ("2,434", "regression tests per task", BLUE), ("$5.43", "total model cost", ORANGE)]
+stats = [("5", "new-feature tasks", BLUE), ("69", "feature tests written", BLUE),
+         ("2,434", "regression tests per task", BLUE), ("$7.00", "total model cost", ORANGE)]
 for i, (n, lab, col) in enumerate(stats):
     x = 25 + i * 172
     text(s, x, 262, 160, 48, [[(n, {"bold": True})]], size=36, color=col, name="Stat value")
@@ -248,11 +248,11 @@ for i, (t, d) in enumerate(feats):
 box(s, 382, 92, 313, 290, fill=TINT, radius=0.05, name="Tasks panel")
 text(s, 396, 100, 290, 20, [[("Tasks it produced for click 8.5.1", {"bold": True})]], size=13,
      color=NAVY, name="Tasks panel title")
-tasks = [("Dynamic Choice", "types \u00b7 hard", "10", "#928"),
-         ("Atomic skip_unchanged", "file I/O \u00b7 medium", "18", "#1378"),
+tasks = [("Dynamic Choice", "types \u00b7 hard", "12", "#928"),
+         ("Atomic skip_unchanged", "file I/O \u00b7 medium", "20", "#1378"),
          ("CliRunner.complete()", "testing API \u00b7 medium", "8", "#2299"),
          ("Context show_envvar", "context/help \u00b7 easy\u2013med", "16", "#2313"),
-         ("%(prog)s in help", "help text \u00b7 easy", "9", "#2683")]
+         ("%(prog)s in help", "help text \u00b7 easy", "13", "#2683")]
 text(s, 640, 122, 48, 14, "F2P", size=9.5, color=GREY, bold=True, align="c", name="Tasks col head")
 for i, (t, axis, f2p, iss) in enumerate(tasks):
     y = 138 + i * 48
@@ -274,17 +274,18 @@ stages = [("Ingest", "clone at pinned commit, build repo map"),
           ("Specify", "instruction.md + alignment review"),
           ("Package", "Harbor task dir, pinned image"),
           ("Validate", "lint, nop, oracle \u00d73, F2P isolation, mutation"),
+          ("Harden", "kill surviving mutants, then re-validate"),
           ("Report", "VALIDATION.md + matrix")]
-bw, gap, by, bh = 84, 13.6, 132, 44
+bw, gap, by, bh = 74, 10.4, 132, 44
 xs = [25 + i * (bw + gap) for i in range(len(stages))]
 arrow(s, 60, 114, 60, by, color=BLUE, name="Flow arrow")
 for i, (t, d) in enumerate(stages):
     x = xs[i]
-    hot = t in ("Ideate", "Validate")
+    hot = t in ("Ideate", "Validate", "Harden")
     box(s, x, by, bw, bh, fill=NAVY if not hot else BLUE, radius=0.18,
-        runs=[[(f"{i+1}  ", {"color": ORANGE, "bold": True}), (t, {"bold": True})]], size=12.5,
+        runs=[[(f"{i+1}  ", {"color": ORANGE, "bold": True}), (t, {"bold": True})]], size=11,
         color=WHITE, margin=2, name="Stage")
-    text(s, x, by + bh + 6, bw, 46, d, size=9.5, color=GREY, align="c", name="Stage note")
+    text(s, x, by + bh + 6, bw, 46, d, size=9, color=GREY, align="c", name="Stage note")
     if i < len(stages) - 1:
         arrow(s, x + bw + 1, by + bh / 2, xs[i + 1] - 1, by + bh / 2, color=GREY, name="Flow arrow")
 # branches
@@ -311,7 +312,7 @@ box(s, 25, 336, 670, 40, fill=TINT, radius=0.2,
 # ------------------------------------------------------------------ slide 6  wireframes
 s = SL[5]
 clear_body(s, {93, 95})
-heading(s, "Wireframes", "What the operator sees: the CLI run, and the evidence report it writes (mock-up).")
+heading(s, "Wireframes", "What the operator sees: the CLI run, and the evidence report it writes.")
 # terminal window
 tx, ty, tw, th = 25, 104, 330, 272
 box(s, tx, ty, tw, th, fill="111827", radius=0.04, name="Terminal window")
@@ -329,8 +330,10 @@ term = [
     [("== specify    ", {"color": O_}), ("5 drafts, aligned", {"color": G})],
     [("== package    ", {"color": O_}), ("tasks/click-* (5)", {"color": D_})],
     [("== validate   ", {"color": O_}), ("nop 0.0  oracle 1.0", {"color": G})],
+    [("== harden     ", {"color": O_}), ("+8 tests, 17 equivalent", {"color": G})],
+    [("== validate   ", {"color": O_}), ("5/5 PASS  oracle 15/15", {"color": G})],
     [("== report     ", {"color": O_}), ("evidence/VALIDATION.md", {"color": D_})],
-    [("llm totals: ", {"color": D_}), ("$5.43", {"color": W_, "bold": True}), (" \u00b7 ~16 min", {"color": D_})],
+    [("llm totals: ", {"color": D_}), ("$7.00", {"color": W_, "bold": True}), (" \u00b7 ~22 min", {"color": D_})],
 ]
 text(s, tx + 12, ty + 28, tw - 20, th - 34, term, size=9.5, font=MONO, color=W_, spacing=2.5,
      name="Terminal text")
@@ -347,8 +350,8 @@ text(s, rx + 12, ry + 50, rw - 24, 14, "5 task packages \u00b7 one row per task"
 tbl = s.shapes.add_table(4, 5, Pt(rx + 12), Pt(ry + 72), Pt(rw - 24), Pt(88)).table
 s.shapes[-1].name = "Report mock table"
 hdr = ["task", "nop", "oracle \u00d73", "mutants", "verdict"]
-body = [["smoke-bytesize", "0.0", "1 / 1 / 1", "32/33", "PASS"],
-        ["<task id>", "0.0", "1 / 1 / 1", "k/n", "PASS"],
+body = [["atomic-file", "0.0", "1 / 1 / 1", "32/40", "PASS"],
+        ["prog-in-help", "0.0", "1 / 1 / 1", "10/11", "PASS"],
         ["\u2026", "", "", "", ""]]
 widths = [100, 34, 62, 50, 55]
 for j, wdt in enumerate(widths):
@@ -372,7 +375,7 @@ checks = ["[x] f2p_fail_individually_at_base", "[x] oracle_stable  [x] nop_trial
           "[x] instruction_no_test_leak  [x] lf_line_endings"]
 text(s, rx + 12, ry + 196, rw - 24, 60, [[(c, {"font": MONO})] for c in checks], size=8.5,
      color=GREEN, spacing=3, name="Report checklist")
-text(s, rx + 12, ry + 250, rw - 24, 14, "Mock-up of the real report. Row 1 is our pilot task's actual result.",
+text(s, rx + 12, ry + 250, rw - 24, 14, "Excerpt of the real report for run click-851-v1 (task names shortened).",
      size=8.5, color=GREY, name="Report caption")
 
 # ------------------------------------------------------------------ slide 7  architecture
@@ -397,7 +400,7 @@ text(s, cx + 10, cy + 6, 300, 16, [[("taskfoundry", {"bold": True, "font": MONO}
 box(s, cx + 10, cy + 26, cw2 - 20, 26, fill=NAVY, radius=0.2,
     runs=[[("CLI + run config", {"bold": True}), ("   runs/<id>/  state, log, resume", {"size": 10})]],
     size=11, color=WHITE, margin=3, name="CLI layer")
-mods = [("Stages", ["ingest", "ideate \u00b7 novelty", "taxonomy \u00b7 diversity", "implement", "specify"], BLUE),
+mods = [("Stages", ["ingest", "ideate \u00b7 novelty", "taxonomy \u00b7 diversity", "implement", "specify \u00b7 harden"], BLUE),
         ("Packaging", ["Dockerfile tmpl", "solve.sh tmpl", "test.sh tmpl", "task.toml"], BLUE),
         ("Validation", ["docker fast path", "harbor runner", "mutation engine", "report"], BLUE)]
 mw = (cw2 - 20 - 2 * 8) / 3
@@ -439,7 +442,7 @@ techs = [("Py", "Python 3.11+", "the pipeline; packaged with uv", BLUE),
          ("H", "Harbor 0.25", "task format, nop/oracle agents, lint", BLUE),
          ("D", "Docker", "pinned python:3.12-slim images; offline tests", BLUE),
          ("pt", "pytest", "F2P / P2P grading via JUnit XML", BLUE),
-         ("O", "Claude Opus 5.5", "implement + specify stages", ORANGE),
+         ("O", "Claude Opus 5.5", "implement, specify, harden", ORANGE),
          ("S", "Claude Sonnet 5.5", "ideate + review stages", ORANGE),
          ("cc", "Claude Code (headless)", "claude -p backend; Anthropic API as alternative", ORANGE),
          ("gh", "git + GitHub CLI", "pinned clone; novelty search over PRs and issues", BLUE)]
@@ -458,8 +461,8 @@ text(s, 25, 372, 670, 16, "Built with Claude Code as the coding assistant; all c
 s = SL[8]
 clear_body(s, {114, 116})
 heading(s, "Implementation cost", "Measured on the live run click-851-v1 (5 tasks for pallets/click 8.5.1).")
-cost = [("$5.43", "total model cost", ORANGE), ("~$1.09", "per generated task", ORANGE),
-        ("~16 min", "generation wall time", BLUE), ("$0", "to re-run in replay mode", BLUE)]
+cost = [("$7.00", "total model cost", ORANGE), ("~$1.40", "per generated task", ORANGE),
+        ("~22 min", "generation wall time", BLUE), ("$0", "to re-run in replay mode", BLUE)]
 for i, (v, l, col) in enumerate(cost):
     x = 25 + i * 170
     box(s, x, 108, 160, 96, fill=OTINT if col == ORANGE else TINT, radius=0.08, name="Cost tile")
@@ -523,12 +526,12 @@ for i, d in enumerate(dels):
     circle(s, 37, y + 3, 20, "\u2713", fill=GREEN, size=10, name="Check badge")
     text(s, 64, y, 146, 32, d, size=11, color=INK, anchor="m", name="Deliverable")
 # results table
-cols = ["Task", "F2P", "nop", "oracle", "mutants killed", "verdict"]
-rows_ = [["click-dynamic-choice-from-context", "10", "[pending]", "[pending]", "[pending]", "[pending]"],
-         ["click-atomic-file-skip-unchanged", "18", "0.0", "1.0", "[pending]", "[pending]"],
-         ["click-clirunner-complete-helper", "8", "0.0", "1.0", "[pending]", "[pending]"],
-         ["click-context-show-envvar", "16", "[pending]", "[pending]", "[pending]", "[pending]"],
-         ["click-prog-substitution-in-help", "9", "[pending]", "[pending]", "[pending]", "[pending]"]]
+cols = ["Task", "F2P", "nop", "oracle", "mutants killed*", "verdict"]
+rows_ = [["click-dynamic-choice-from-context", "12", "0.0", "1.0", "10/13", "PASS"],
+         ["click-atomic-file-skip-unchanged", "20", "0.0", "1.0", "32/40", "PASS"],
+         ["click-clirunner-complete-helper", "8", "0.0", "1.0", "1/2", "PASS"],
+         ["click-context-show-envvar", "16", "0.0", "1.0", "8/13", "PASS"],
+         ["click-prog-substitution-in-help", "13", "0.0", "1.0", "10/11", "PASS"]]
 gf = s.shapes.add_table(6, 6, Pt(230), Pt(90), Pt(465), Pt(200))
 gf.name = "Results table"
 t = gf.table
@@ -550,14 +553,16 @@ for i, row in enumerate([cols] + rows_):
         r.text = val
         r.font.name = MONO if (j == 0 and i) else FONT
         r.font.size = Pt(8.5 if (j == 0 and i) else 10.5)
-        r.font.bold = i == 0 or val in ("0.0", "1.0")
+        r.font.bold = i == 0 or val in ("0.0", "1.0", "PASS")
         pend = val == "[pending]"
-        r.font.color.rgb = rgb(WHITE if i == 0 else (ORANGE if pend else (GREEN if val in ("0.0", "1.0") else INK)))
+        r.font.color.rgb = rgb(WHITE if i == 0 else (ORANGE if pend else (GREEN if val in ("0.0", "1.0", "PASS") else INK)))
 text(s, 230, 280, 465, 44, [
-    [("Pass rule: ", {"bold": True}), ("nop must score 0.0 and oracle 1.0 (three attempts). Every task also "
-                                         "runs click's 2,434 existing tests as pass-to-pass checks; any regression scores 0.", {})]],
-    size=10.5, color=GREY, name="Results note")
-stats2 = [("61", "feature tests"), ("71\u2013294", "lines per reference patch"), ("5 / 5", "tasks built")]
+    [("Pass rule: ", {"bold": True}), ("nop 0.0 and oracle 1.0 in all three attempts; click's 2,434 existing tests "
+                                         "run as pass-to-pass, so any regression scores 0. ", {}),
+     ("*", {"bold": True}), ("Raw kills. All 18 survivors are reviewed in the evidence: 17 only touch "
+                             "docstrings, annotations or redundant code; 1 is left open.", {})]],
+    size=9.5, color=GREY, name="Results note")
+stats2 = [("69", "feature tests"), ("15 / 15", "oracle runs at 1.0"), ("61 / 62", "non-equivalent mutants killed")]
 for i, (v, l) in enumerate(stats2):
     x = 230 + i * 158
     text(s, x, 326, 150, 30, [[(v, {"bold": True})]], size=22, color=BLUE, name="Result stat value")

@@ -53,3 +53,32 @@ fields, `0x…` addresses, integers of 9+ digits, durations and pytest temp-dir
 counters. Records keep the original prompt, so `rekey()` migrated the existing
 cache without re-running anything. Unmatched prompts are now written to
 `runs/<id>/replay_misses/` so any future miss is easy to diagnose.
+
+## Harden stage replay (2026-12-04)
+
+The harden stage was added after the check above, so we repeated the check for
+it:
+
+1. Fresh clone of this repository. The drafts and task packages were reset to
+   their state before hardening (commit `4997632`), and `runs/click-851-v1/harden/`
+   was deleted. The clone had no `work/` directory, so the mutation survivors
+   were regenerated from scratch in Docker, not read from a previous run.
+2. `taskfoundry harden --run-id click-851-v1 --backend replay`
+3. Each hardened draft was compared byte-for-byte with the committed one.
+
+| Task | survivors | killed by new tests | equivalent | still surviving | draft |
+|---|---|---|---|---|---|
+| click-atomic-file-skip-unchanged | 9 | 1 | 7 | 1 | identical |
+| click-clirunner-complete-helper | 1 | 0 | 1 | 0 | identical |
+| click-context-show-envvar | 5 | 0 | 5 | 0 | identical |
+| click-dynamic-choice-from-context | 4 | 1 | 3 | 0 | identical |
+| click-prog-substitution-in-help | 5 | 4 | 1 | 0 | identical |
+
+12 of 12 harden model calls were served from the cache, at a cost of $0.00, with
+no cache misses. The regenerated survivors had the same mutant ids as the live
+run, which confirms that mutant ids are stable across runs.
+
+The check also turned up one bug, which is now fixed. A run's saved settings
+held the absolute path of the machine that made it, so reusing the run id in a
+clone elsewhere read from and wrote to the original checkout. A reloaded run
+now always uses the checkout it is run from.

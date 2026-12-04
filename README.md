@@ -13,23 +13,32 @@ entry), led by Manav Sinh.
 Starter repo: `pallets/click` at `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (tag 8.5.1).
 Full evidence: [`evidence/VALIDATION.md`](evidence/VALIDATION.md).
 
-| Task | Feature | F2P tests | nop | oracle ×3 | mutation killed | verdict |
+| Task | Feature | F2P tests | nop | oracle ×3 | mutants killed (raw) | verdict |
 |---|---|---|---|---|---|---|
-| `click-dynamic-choice-from-context` | `Choice` accepts a callable resolved from the context | 10 | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
-| `click-atomic-file-skip-unchanged` | Atomic writes leave identical files untouched | 18 | 0.0 | 1.0 (TODO(lead): ×3) | TODO(lead) | TODO(lead) |
-| `click-clirunner-complete-helper` | `CliRunner.complete()` returns completion items | 8 | 0.0 | 1.0 (TODO(lead): ×3) | TODO(lead) | TODO(lead) |
-| `click-context-show-envvar` | `show_envvar` as an inherited context setting | 16 | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
-| `click-prog-substitution-in-help` | `%(prog)s` in help and epilog text | 9 | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| `click-dynamic-choice-from-context` | `Choice` accepts a callable resolved from the context | 12 | 0.0 | 1.0 / 1.0 / 1.0 | 10/13 · 3 equivalent | **PASS** |
+| `click-atomic-file-skip-unchanged` | Atomic writes leave identical files untouched | 20 | 0.0 | 1.0 / 1.0 / 1.0 | 32/40 · 7 equivalent | **PASS** |
+| `click-clirunner-complete-helper` | `CliRunner.complete()` returns completion items | 8 | 0.0 | 1.0 / 1.0 / 1.0 | 1/2 · 1 equivalent | **PASS** |
+| `click-context-show-envvar` | `show_envvar` as an inherited context setting | 16 | 0.0 | 1.0 / 1.0 / 1.0 | 8/13 · 5 equivalent | **PASS** |
+| `click-prog-substitution-in-help` | `%(prog)s` in help and epilog text | 13 | 0.0 | 1.0 / 1.0 / 1.0 | 10/11 · 1 equivalent | **PASS** |
+
+Mutation testing breaks the reference solution in small ways and checks that
+the tests notice. 61 of 79 broken variants are caught. Each of the other 18
+is reviewed in the evidence: 17 change nothing a caller can observe (they drop
+a docstring, a type annotation, a type-checking-only import, or a check that
+is repeated further down), and one is left open because its equivalence
+argument did not pass our own gate. Excluding the 17, the tests catch 61 of 62.
 
 Every task also runs click's existing 2,434 tests as pass-to-pass checks.
 
 Generation run `click-851-v1`:
 
-- 5 tasks built, with 61 feature tests in total
+- 5 tasks built, with 69 feature tests in total (61 written at generation,
+  8 added by the harden stage to catch surviving mutants)
 - reference patches of 71–294 lines
 - repair rounds needed: 0, 2, 0, 0 and 1 (in table order)
-- about 16 minutes of generation time
-- $5.43 in model cost, or about $1.09 per task
+- about 22 minutes of model time (16 generating, 6 hardening)
+- $7.00 in model cost over 39 calls ($5.59 generation, $1.41 hardening), or
+  about $1.40 per task; re-running from the recorded cache costs $0
 
 ## Quickstart
 

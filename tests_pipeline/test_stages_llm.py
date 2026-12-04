@@ -183,3 +183,19 @@ def test_llm_usage_sums_live_calls_across_invocations(tmp_path):
     assert usage["input_tokens"] == 150 and usage["cost_usd"] == 1.75
     assert usage["by_stage"]["harden"] == {"calls": 1, "cost_usd": 0.25}
     assert llm_usage(tmp_path / "missing.jsonl")["calls"] == 0
+
+
+def test_reloaded_run_uses_the_current_checkout(tmp_path, monkeypatch):
+    import json
+
+    from taskfoundry import cli
+
+    (tmp_path / "repos").mkdir()
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+    run_dir = tmp_path / "runs" / "r1"
+    run_dir.mkdir(parents=True)
+    (run_dir / "run_config.json").write_text(json.dumps(
+        {"repo": "click", "run_id": "r1", "root": "Z:\\elsewhere"}), encoding="utf-8")
+    monkeypatch.setenv("TASKFOUNDRY_HOME", str(tmp_path))
+    config = cli.make_config(cli.build_parser().parse_args(["report", "--run-id", "r1"]))
+    assert config.root_path == tmp_path.resolve()

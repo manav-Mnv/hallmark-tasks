@@ -119,8 +119,10 @@ harbor run -p tasks/<TASK> -a oracle -k 1 -o jobs/demo -y
 python -c "import json;d=json.load(open('evidence/validation_matrix.json'));[print(t['task_id'],t['mutation_killed'],'/',t['mutation_total']) for t in d['tasks']]"
 ```
 
-> "Here, TODO(lead): N out of M mutants are caught. The few that survive are
-> listed, so a reviewer can see exactly where a test could be stronger."
+> "Here, 61 out of 79 mutants are caught. Every one that survives is
+> listed with a verdict. Seventeen only remove a docstring, a type annotation
+> or a repeated check, so nothing a user can observe changes, and each says
+> why. That leaves one open, out of 62 that matter."
 
 ## 4:10–4:40 Reproducible without a key
 

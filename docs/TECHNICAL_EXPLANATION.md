@@ -147,8 +147,21 @@ accepted idea's axis. It also rejects ideas that are:
 
 The candidate list and its evidence are in `research/feature_catalogue.md`.
 
-TODO(lead): final five tasks, with a variation matrix showing files touched,
-API delta, test count and patch size.
+The five shipped tasks:
+
+| Task | Axis | Files changed | Public API delta | Change shape | F2P | Patch (+/- lines) |
+|---|---|---|---|---|---|---|
+| `click-dynamic-choice-from-context` | param-types | `types.py`, `termui.py` | `Choice(callable)`, new `Choice.get_choices(ctx)`, `to_info_dict` | new input form + new public method | 12 | 79 |
+| `click-atomic-file-skip-unchanged` | io-resources | `_compat.py`, `utils.py`, `types.py` | `File(skip_unchanged=)`, `open_file(skip_unchanged=)` | new parameter threaded through four layers | 20 | 129 |
+| `click-clirunner-complete-helper` | testing-utilities | `testing.py` | new `CliRunner.complete()` | new public method | 8 | 43 |
+| `click-context-show-envvar` | help-rendering | `core.py` | `Context(show_envvar=)`, `Option(show_envvar=None)` | tri-state setting inherited through contexts | 16 | 52 |
+| `click-prog-substitution-in-help` | help-rendering | `core.py` | `%(prog)s` in help, epilog and short help | new rendering rule | 13 | 79 |
+
+Two tasks share the help-rendering axis and the file `core.py`. They differ in
+change shape (inherited setting versus text substitution) and in the code paths
+they touch (`Option.get_help_extra` versus `Command.format_help_text`,
+`format_epilog` and `get_short_help_str`), so every pair of tasks still differs
+on at least two of the three dimensions.
 
 ## 6. Validation strategy
 
@@ -170,7 +183,23 @@ Each task must pass all of these gates. The evidence goes in `evidence/`.
      changed default.
    - Most mutants must score below 1.0. Surviving mutants show where a test is
      missing.
-   - TODO(lead): mutant count, kill rate per task.
+   - Shipped set: 79 mutants, 61 killed (77%). Per task: dynamic-choice
+     10/13, atomic-file 32/40, clirunner 1/2, show-envvar 8/13,
+     prog-substitution 10/11.
+   - Every survivor is listed in the evidence with a verdict. 17 are claimed
+     *equivalent*, with a written reason (they drop a docstring, a type
+     annotation, a type-checking-only import, change a chunk size that only
+     affects how a comparison reads, or delete a check that is repeated further
+     down). Claims are recorded in `task.toml` under `[metadata.mutation]` and
+     never change the raw score. Claims on operators that usually change
+     behaviour (flipped comparisons, swapped booleans, deleted `raise`) are
+     flagged for review; we reviewed the one such claim (a duplicated
+     `ValueError` guard) by reading the code.
+   - One mutant (`m035`, a default of `False` changed to `True` on the private
+     `_AtomicFile`) is left surviving. It is in fact unobservable, because the
+     only caller always passes the value, but the model's argument was too vague
+     for our gate, and we do not override the gate by hand.
+   - Excluding the 17 claimed-equivalent mutants, the tests catch 61 of 62.
 5. **Spec–test alignment.**
    - Every identifier, error message and edge case asserted in the tests must
      appear in `instruction.md`.
@@ -195,8 +224,19 @@ Each task must pass all of these gates. The evidence goes in `evidence/`.
 We also run `harbor lint`. The target is zero findings apart from the one
 documented `shared-verifier` suppression.
 
-TODO(lead): results table, with one row per task: nop, oracle ×3, F2P
-isolation, mutation kill %, alignment, novelty, lint.
+Results for run `click-851-v1` (full detail in `evidence/VALIDATION.md`):
+
+| Task | nop | oracle ×3 | F2P isolation | mutation (raw) | alignment | novelty | lint |
+|---|---|---|---|---|---|---|---|
+| `click-dynamic-choice-from-context` | 0.0 | 1.0 / 1.0 / 1.0 | 12/12 | 10/13 (77%) | ok | absent at base and upstream | ok |
+| `click-atomic-file-skip-unchanged` | 0.0 | 1.0 / 1.0 / 1.0 | 20/20 | 32/40 (80%) | ok | absent at base and upstream | ok |
+| `click-clirunner-complete-helper` | 0.0 | 1.0 / 1.0 / 1.0 | 8/8 | 1/2 (50%) | ok | absent at base and upstream | ok |
+| `click-context-show-envvar` | 0.0 | 1.0 / 1.0 / 1.0 | 16/16 | 8/13 (62%) | ok | absent at base and upstream | ok |
+| `click-prog-substitution-in-help` | 0.0 | 1.0 / 1.0 / 1.0 | 13/13 | 10/11 (91%) | ok | behaviour change to existing API | ok |
+
+clirunner's patch is small (43 changed lines), so it yields only two mutants;
+one is a removed type-checking-only import. Its 8 feature tests cover the
+method's behaviour directly.
 
 ## 7. Reused components
 
@@ -255,5 +295,26 @@ is in the code rather than patched by hand in the output.
 
 ## 10. How to reproduce
 
-TODO(lead): one-command reproduction (`taskfoundry run --repo click --count 5
---backend replay`), the expected outputs, and where the evidence is written.
+Every model call of run `click-851-v1` is stored in
+`runs/click-851-v1/llm_cache/` (39 calls), so the whole run can be repeated
+without a model account:
+
+```bash
+git clone https://github.com/manav-Mnv/taskfoundry.git && cd taskfoundry
+uv venv && uv pip install -e ".[harbor,dev]"
+uv run taskfoundry run --run-id click-851-v1 --backend replay
+```
+
+Docker must be running, because the tests really run. The command writes the
+task packages to `tasks/`, the evidence to `evidence/VALIDATION.md` and
+`evidence/validation_matrix.json`, and per-stage state and logs to
+`runs/click-851-v1/`. A cache miss stops the run with an error instead of
+calling a model. We checked this on a fresh clone: every draft, including
+the hardened tests, came out byte-identical to the committed one
+(`evidence/REPLAY.md`).
+
+To generate a new set instead (needs Claude Code or an Anthropic API key):
+
+```bash
+uv run taskfoundry run --repo click --count 5 --backend claude-code
+```

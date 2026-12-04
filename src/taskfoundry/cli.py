@@ -86,6 +86,9 @@ def make_config(args: argparse.Namespace) -> RunConfig:
         probe = RunConfig(repo=args.repo or "", run_id=args.run_id)
         if (probe.run_dir / "run_config.json").is_file():
             config = RunConfig.load(probe.run_dir)
+            # The saved root is the machine that made the run; a clone elsewhere
+            # (a judge re-running it) must read and write its own checkout.
+            config.root = probe.root
             for key, value in explicit.items():
                 if value is not None:
                     setattr(config, key, value)
