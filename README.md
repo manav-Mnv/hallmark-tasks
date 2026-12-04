@@ -1,0 +1,223 @@
+# TaskFoundry
+
+TaskFoundry is a reusable pipeline that takes a starter repository at a pinned
+commit and produces [Harbor 0.25](https://harborframework.com) task packages
+for **new-feature** work. Each task comes with evidence that it is valid:
+nop scores 0.0, oracle scores 1.0, and mutation testing passes.
+
+Innodata AI Hackathon, Track 1 "Coding Task Factory". Team TaskFoundry (solo
+entry), led by Manav Sinh.
+
+## Results
+
+Starter repo: `pallets/click` at `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (tag 8.5.1).
+Full evidence: [`evidence/VALIDATION.md`](evidence/VALIDATION.md).
+
+| Task | Feature | nop | oracle ×3 | mutation killed | verdict |
+|---|---|---|---|---|---|
+| `click-dynamic-choice-from-context` | `Choice` accepts a callable resolved from the context | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| `click-atomic-file-skip-unchanged` | Atomic writes leave identical files untouched | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| `click-clirunner-complete-helper` | `CliRunner.complete()` returns completion items | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| `click-context-show-envvar` | `show_envvar` as an inherited context setting | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| `click-prog-substitution-in-help` | `%(prog)s` in help and epilog text | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+
+TODO(lead): confirm the final task ids from `tasks/` once the run finishes.
+
+## Quickstart
+
+### Prerequisites
+
+- Python 3.11 or later
+- [uv](https://docs.astral.sh/uv/)
+- git
+- Docker (Docker Desktop on Windows or macOS)
+- For live generation only: the [Claude Code](https://docs.claude.com/en/docs/claude-code)
+  CLI logged in, or an `ANTHROPIC_API_KEY`
+
+### Install
+
+```bash
+git clone https://github.com/manav-Mnv/taskfoundry.git
+cd taskfoundry
+uv venv
+uv pip install -e ".[harbor,dev]"
+```
+
+Activate the virtualenv (`.venv\Scripts\activate` on Windows,
+`source .venv/bin/activate` elsewhere), or prefix the commands below with
+`uv run`.
+
+### Generate tasks
+
+```bash
+# Live run with Claude Code in headless mode (the default backend):
+taskfoundry run --repo click --count 5 --backend claude-code
+
+# Build specific research-catalogue entries instead of free ideation:
+taskfoundry run --repo click --seed F1 F2 F3 F4 F6 --run-id click-851-v1
+```
+
+Every stage reads and writes `runs/<run_id>/`. You can also run the stages one
+at a time:
+
+```bash
+taskfoundry ingest    --repo click --run-id click-demo
+taskfoundry ideate    --repo click --run-id click-demo --count 5
+taskfoundry implement --run-id click-demo
+taskfoundry specify   --run-id click-demo
+taskfoundry package   --run-id click-demo --out tasks/
+taskfoundry validate  --run-id click-demo --out tasks/
+taskfoundry report    --run-id click-demo --out tasks/
+```
+
+Other useful flags:
+
+- `--no-gh` skips the GitHub PR and issue search in the novelty gate.
+- `--no-mutation` skips mutation testing.
+- `--stage-model STAGE=MODEL` sets the model per stage (stages are `ideate`,
+  `implement`, `repair`, `specify` and `review`).
+
+### Replay mode (no API key needed)
+
+Every live model response is stored in `runs/<run_id>/llm_cache/`. Reusing a
+run id reloads that run's settings, and `--backend replay` serves the stored
+responses instead of calling a model:
+
+```bash
+taskfoundry run --run-id click-851-v1 --backend replay
+```
+
+A replay run fails loudly on a cache miss rather than calling a model. Docker
+is still needed, because tests really run.
+
+### Check a task with Harbor directly
+
+```bash
+harbor lint tasks/<task_id>                                # only accepted finding: shared-verifier
+harbor run -p tasks/<task_id> -a nop    -k 1 -o jobs/ -y   # expect reward 0.0
+harbor run -p tasks/<task_id> -a oracle -k 3 -o jobs/ -y   # expect reward 1.0 on every attempt
+```
+
+The rewards are written to `jobs/<job>/<trial>/verifier/reward.txt`, and a
+per-test breakdown to `grading.json` next to it.
+
+## How the pipeline works
+
+```mermaid
+flowchart LR
+    P[repos/click.toml<br/>pinned commit] --> I[ingest<br/>clone + repo map]
+    I --> D[ideate<br/>taxonomy + novelty gate]
+    D --> M[implement<br/>patch + tests, repair loop in Docker]
+    M --> S[specify<br/>instruction.md + alignment review]
+    S --> K[package<br/>Harbor task dir]
+    K --> V[validate<br/>lint, nop, oracle x3, F2P isolation, mutation]
+    V --> R[report<br/>evidence/VALIDATION.md]
+```
+
+1. **Ingest.** Clones the repo at the pinned commit and builds a compact map
+   of the public API and tests.
+2. **Ideate.** Proposes features across a taxonomy of axes, such as types,
+   file I/O, testing utilities, help and context settings. It rejects:
+   - bug fixes
+   - ideas that duplicate an axis already chosen
+   - themes other teams have crowded
+   - areas being rewritten upstream
+   - anything whose new public names already exist on upstream `main`, in an
+     open PR, or in an issue closed as implemented
+3. **Implement.** A model writes the reference patch and the fail-to-pass
+   tests. It iterates against the real test suite in Docker until:
+   - the new tests fail at base
+   - they pass with the patch
+   - the existing suite still passes
+4. **Specify.** Writes `instruction.md` from the patch and tests. A reviewer
+   pass checks that every tested name, message and edge case is described, and
+   that no test file is mentioned.
+5. **Package.** Writes the Harbor task: `task.toml` with provenance under
+   `[metadata]`, a pinned Dockerfile, `solution/solve.sh`, and
+   `tests/test.sh`. Scoring is 0.0 if any pass-to-pass test fails, otherwise
+   the passed fail-to-pass tests divided by all fail-to-pass tests.
+6. **Validate and report.** Runs the gates below and writes
+   `evidence/VALIDATION.md` and `evidence/validation_matrix.json`.
+
+The gates are:
+
+- `harbor lint`
+- nop must score 0.0 with a clean trial
+- oracle must score 1.0 on three attempts
+- each fail-to-pass test must fail alone at base and pass alone with the patch
+- most mutants of the reference patch must score below 1.0
+
+Design notes: [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md).
+
+## The five tasks
+
+1. **Dynamic `Choice`.** `click.Choice` accepts a callable that receives the
+   context, so valid choices can depend on runtime state or earlier options.
+   Requested in click issue #928.
+2. **Atomic writes that skip unchanged content.** `skip_unchanged=True` on
+   `click.File` and `click.open_file` leaves the target file (and its mtime)
+   alone when the new bytes are identical. Requested in issue #1378.
+3. **`CliRunner.complete()`.** A testing helper that returns the completion
+   items for a command line. Requested in issue #2299.
+4. **Context-level `show_envvar`.** Turn on `[env var: …]` in help for every
+   option with `context_settings`, inherited like `show_default`. Requested in
+   issue #2313.
+5. **`%(prog)s` in help text.** Help, short help and epilog can refer to the
+   invoked command path. Requested in issue #2683.
+
+None of these exists in click `main` or in an open PR as of 2026-12-04. The
+evidence is in [`research/feature_catalogue.md`](research/feature_catalogue.md).
+
+## Repository layout
+
+```
+src/taskfoundry/
+  cli.py              command line (taskfoundry ...)
+  config.py           run config and path layout
+  models.py           RepoProfile, FeatureIdea, TaskDraft, ValidationResult
+  llm/                claude-code, anthropic, replay and fake backends + record/replay cache
+  stages/             ingest, ideate, novelty, taxonomy, diversity, implement, specify
+  prompts/            prompt templates for each model stage
+  packaging/          TaskDraft -> Harbor task directory
+  validation/         lint, Harbor nop/oracle runs, F2P isolation, mutation, report
+repos/click.toml      starter-repo profile (pinned commit, test command, avoid list)
+templates/python/     Dockerfile, solve.sh and test.sh templates
+tasks/                generated Harbor task packages
+runs/<run_id>/        per-run state, logs and LLM cache (replayable)
+evidence/             VALIDATION.md and validation_matrix.json
+research/             feature catalogue, Harbor notes, landscape
+docs/                 technical explanation, demo script, deck
+tests_pipeline/       tests for the pipeline itself (pytest)
+```
+
+## Validation evidence
+
+| What | Where |
+|---|---|
+| Summary table and per-task gate checklist | `evidence/VALIDATION.md` |
+| Machine-readable results | `evidence/validation_matrix.json` |
+| Harbor job outputs (rewards, grading.json, test logs) | `jobs/` (created locally when you run Harbor) |
+| Mutation results per task | `runs/<run_id>/work/validate/<task_id>/mutation/mutation.json` (local, gitignored), summarised by operator in `validation_matrix.json` |
+| Model calls, tokens and cost per stage | `runs/<run_id>/run_log.jsonl`, `runs/<run_id>/generation_summary.json` |
+| Pipeline self-tests | `pytest` (runs `tests_pipeline/`) |
+
+## Models and tools used
+
+As the hackathon rules require, we declare:
+
+- **In the pipeline:** Claude Opus 5.5 and Claude Sonnet 5.5, called through
+  the Claude Code CLI in headless mode (`claude -p`), with the Anthropic API as
+  an alternative backend. Models are chosen per stage. TODO(lead): the final
+  per-stage mapping.
+- **While building:** the pipeline code, research and documentation were
+  written with Claude Code as a coding assistant, then reviewed by us.
+- **Other tools:** Harbor 0.25, Docker, pytest, git, and the GitHub CLI (for
+  the novelty search).
+
+## License
+
+- TaskFoundry's own code is MIT licensed. TODO(lead): add the `LICENSE` file.
+- The generated tasks are derived from
+  [pallets/click](https://github.com/pallets/click), which is BSD-3-Clause.
+  Each task records the upstream repo, commit and license in
+  `task.toml [metadata]`.
