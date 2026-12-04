@@ -23,7 +23,7 @@ license = "BSD-3-Clause"
 license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
 generator = "taskfoundry"
 generator_version = "0.1.0"
-fail_to_pass_count = 9
+fail_to_pass_count = 13
 pass_to_pass_count = 2434
 solution_files = ["src/click/core.py"]
 test_files = ["tests/test_feature_prog_substitution_in_help.py"]
@@ -38,6 +38,9 @@ backend = "claude-code"
 
 [metadata.harbor.lint]
 ignore = ["shared-verifier"]
+
+[metadata.mutation]
+equivalent = [{ id = "m003-drop-hunk", reason = "Hunk 4/9 only replaces the docstring of Command.format_help_text. The substitution itself, `text = _substitute_prog(text, ctx)`, is hunk 5/9, and the mutant still applies it. Help rendering, short help, epilog and completion all run the same code, so the only difference is the method's __doc__ string, which no help output or API result reads.", operator = "drop-hunk", fingerprint = "297fccbc2972" }]
 
 [verifier]
 timeout_sec = 900.0

@@ -171,3 +171,40 @@ def test_prompt_without_context_passes_none(monkeypatch):
     assert result == "b"
     assert shown == ["Pick (a, b): "]
     assert received and all(c is None for c in received)
+
+
+def test_dynamic_metavar_without_show_choices_matches_static(runner):
+    def make_cli(choice_type):
+        @click.command()
+        @click.option("--mode", type=choice_type, show_choices=False)
+        def cli(mode):
+            pass
+
+        return cli
+
+    static_result = runner.invoke(make_cli(click.Choice(["x", "y"])), ["--help"])
+    dynamic_result = runner.invoke(
+        make_cli(click.Choice(lambda ctx: ["x", "y"])), ["--help"]
+    )
+
+    assert static_result.exit_code == 0, static_result.output
+    assert dynamic_result.exit_code == 0, dynamic_result.output
+    assert dynamic_result.output == static_result.output
+
+
+def test_dynamic_metavar_without_show_choices_receives_context(runner):
+    received = []
+
+    def choices(ctx):
+        received.append(ctx)
+        return [1, 2]
+
+    @click.command()
+    @click.option("--level", type=click.Choice(choices), show_choices=False)
+    def cli(level):
+        pass
+
+    result = runner.invoke(cli, ["--help"])
+    assert result.exit_code == 0, result.output
+    assert received
+    assert all(isinstance(c, click.Context) for c in received)

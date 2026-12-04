@@ -23,7 +23,7 @@ license = "BSD-3-Clause"
 license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
 generator = "taskfoundry"
 generator_version = "0.1.0"
-fail_to_pass_count = 18
+fail_to_pass_count = 20
 pass_to_pass_count = 2434
 solution_files = ["src/click/_compat.py", "src/click/types.py", "src/click/utils.py"]
 test_files = ["tests/test_feature_atomic_file_skip_unchanged.py"]
@@ -38,6 +38,9 @@ backend = "claude-code"
 
 [metadata.harbor.lint]
 ignore = ["shared-verifier"]
+
+[metadata.mutation]
+equivalent = [{ id = "m003-drop-hunk", reason = "The hunk only adds `skip_unchanged: te.NotRequired[bool]` to the `FileInfoDict` TypedDict. A TypedDict is a plain `dict` at runtime. The annotation on the local `info: FileInfoDict` inside `to_info_dict` is never evaluated, so the returned dict and every other runtime behaviour are identical.", operator = "drop-hunk", fingerprint = "00cc9680e193" }, { id = "m004-drop-hunk", reason = "The hunk only adds prose and a `versionchanged` note to the `File` class docstring. No code path reads the docstring, and the statement specifies no documentation text.", operator = "drop-hunk", fingerprint = "3c9e024c37a9" }, { id = "m005-drop-hunk", reason = "The hunk only adds the class-level annotation `skip_unchanged: bool` on `File`. A class-body annotation without a value creates no attribute; it only changes `File.__annotations__`. `__init__` still assigns `self.skip_unchanged`, so attribute access, validation, `to_info_dict` and convert behave the same.", operator = "drop-hunk", fingerprint = "13998b5ec364" }, { id = "m009-drop-hunk", reason = "The hunk only adds the class-level annotation `skip_unchanged: bool` on `_LazyFile`. That affects only `__annotations__`. `__init__` still assigns `self.skip_unchanged` and still validates it, and `open()` still forwards it.", operator = "drop-hunk", fingerprint = "56ca37dc688e" }, { id = "m017-int-off-by-one", reason = "`_COMPARE_CHUNK_SIZE` is only the read size passed to `read()` on both regular files in the comparison loop. Sizes are checked first, and `read(n)` on a regular file returns exactly `min(n, remaining)` bytes. Both files are therefore read in aligned chunks, so the equal/not-equal result is the same for any positive chunk size.", operator = "int-off-by-one", fingerprint = "2d2030ec0d66" }, { id = "m023-int-off-by-one", reason = "Same reasoning as m017: the chunk size only changes how many bytes each `read()` returns from two regular files of equal size. Chunk boundaries stay aligned between the two files, so the comparison result cannot change.", operator = "int-off-by-one", fingerprint = "cf82367c2076" }, { id = "m026-delete-raise", reason = "When the check in `open_file` is skipped, the call reaches either `_LazyFile.__init__` (lazy) or `open_stream` (non-lazy). Both receive `skip_unchanged` and `atomic` unchanged and run the identical check as their first statement, before touching the filesystem or handling `'-'`. The same `ValueError` with the same message is raised before any file is created.", operator = "delete-raise", fingerprint = "f8f09ae05482" }]
 
 [verifier]
 timeout_sec = 900.0

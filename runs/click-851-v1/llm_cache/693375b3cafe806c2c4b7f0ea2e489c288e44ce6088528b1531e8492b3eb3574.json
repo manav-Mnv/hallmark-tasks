@@ -1,0 +1,71 @@
+{
+ "key": "693375b3cafe806c2c4b7f0ea2e489c288e44ce6088528b1531e8492b3eb3574",
+ "model": "claude-sonnet-5-5",
+ "system": "You are a senior maintainer of a widely used open-source library, working inside\na task factory that turns real repositories into feature-development exercises\nfor coding agents. You write the kind of code and prose the project's own\nmaintainers would merge: idiomatic, typed where the project is typed, consistent\nwith its naming, docstring style, error-message wording and test conventions.\n\nGround rules:\n- Work only from the repository context you are given. Do not invent modules,\n  helpers or fixtures that are not shown or that you do not create yourself.\n- Features, not fixes: every change you propose adds new, observable,\n  documented behaviour. Never disguise a bug fix as a feature.\n- Follow the output format in each request exactly. When it asks for JSON,\n  return a single JSON value and nothing else. When it asks for tagged or\n  fenced sections, emit exactly those sections.\n",
+ "prompt": "You are reviewing a benchmark task for fairness. A coding agent will see only the task\nstatement below, implement the feature in `click`, and be graded by the hidden\ntests below. A task is fair only if every assertion in every test follows from what the\nstatement says (plus ordinary knowledge of the existing codebase).\n\n# Task statement\n\n<instruction>\n# Substitute `%(prog)s` with the command path in help text and epilog\n\nCLI authors often put usage examples in a command's help, such as `Example: mytool remote sync --all`. Hard-coding the program name makes these examples wrong when the tool is installed under a different name, invoked through an alias, or nested under another group. `argparse` solves this with the `%(prog)s` placeholder. Click should support the same placeholder so that help text always shows the name the user actually typed.\n\n## Behaviour\n\nEvery literal occurrence of `%(prog)s` in a command's help output is replaced with `ctx.command_path` (`Context.command_path`) of the command's context. This applies to:\n\n- **Help text.** `Command.format_help_text(ctx, formatter)` substitutes in the text it writes. The help is truncated at the first form feed and the deprecation label is appended as it is today. Substitution then runs on that result, before wrapping. This means a placeholder in a `deprecated=\"...\"` reason string is substituted too.\n- **Epilog.** `Command.format_epilog(ctx, formatter)` substitutes in the epilog.\n- **Derived short help.** See the API change below.\n\nSubstitution rules:\n\n- It is a plain literal string replacement, not `%`-formatting. Any other `%` sequence, such as `100%`, `%d`, `%s`, `%(name)s` or a trailing `%`, is left untouched. Rendering help must never raise because of `%` characters. For example, a command named `mytool` with `help=\"100% of %(prog)s: %d %s %(name)s %\"` shows this help line under `mytool --help`:\n\n  ```\n    100% of mytool: %d %s %(name)s %\n  ```\n\n- `%%(prog)s` is **not** an escape. Its inner `%(prog)s` is replaced, so `Literal %%(prog)s here.` renders as `Literal %mytool here.` for a command invoked as `mytool`.\n- Subcommands get their full path. For `sync` under `remote` under `mytool`, `%(prog)s` becomes `mytool remote sync`.\n- With no parent context, `command_path` is simply the context's `info_name`, normally the command's own name.\n- Help text and epilogs that do not contain `%(prog)s` render exactly as before.\n\n## API change: `Command.get_short_help_str`\n\nNew signature:\n\n```python\ndef get_short_help_str(self, limit: int = 45, ctx: Context | None = None) -> str\n```\n\n- `ctx` is a new optional, keyword-usable parameter: the context of *this* command.\n- When `ctx` is given and the short help is derived from `help` (no explicit `short_help`), every `%(prog)s` in `help` is replaced with `ctx.command_path` **before** the text is shortened. Any `%(prog)s` in the deprecation label is replaced the same way.\n- An explicit `short_help` is used as-is, without substitution.\n- When `ctx` is `None`, the behaviour is unchanged.\n\nExample: for `Command(\"sync\", help=\"Run %(prog)s now. More details follow.\")` with `ctx = Context(cmd, info_name=\"sync\")`, `cmd.get_short_help_str(ctx=ctx)` returns `Run sync now.`\n\n## Group command listings and completion\n\nWhen a `Group` lists its subcommands in `--help`, each subcommand's short help is computed with a context for that subcommand. The context's `info_name` is the name under which the subcommand is listed, and its parent is the group's context. As a result, `%(prog)s` in a subcommand's derived short help expands to the group's command path followed by the subcommand name.\n\nFor example, take group `mytool` with a subcommand `sync` whose `help` is `Example: %(prog)s --all`. Running `mytool --help` lists:\n\n```\n  sync  Example: mytool sync --all\n```\n\nTake a subcommand `old` with `help=\"Use %(prog)s.\"` and `deprecated=\"use %(prog)s-new\"`. Running `mytool old --help` shows the help line `  Use mytool old. (DEPRECATED: use mytool old-new)`. The listing in `mytool --help` shows `  old  Use mytool old. (DEPRECATED: use mytool old-new)`.\n\nShell completion help for subcommand names is computed the same way.\n\n## Example\n\n```python\n@click.command(\"mytool\", help=\"Example: %(prog)s sync --all\",\n               epilog=\"See '%(prog)s --help' for details.\")\ndef cli():\n    pass\n```\n\n`mytool --help` prints:\n\n```\nUsage: mytool [OPTIONS]\n\n  Example: mytool sync --all\n\nOptions:\n  --help  Show this message and exit.\n\n  See 'mytool --help' for details.\n```\n\n## Backwards compatibility\n\n- Existing calls such as `get_short_help_str()` and `get_short_help_str(limit)` keep working unchanged.\n- Help output for text without `%(prog)s` is byte-for-byte identical to today.\n\n</instruction>\n\n# Hidden tests\n\n```python\n# tests/test_feature_prog_substitution_in_help.py (new tests only; the file's existing fixtures are in scope)\n\ndef test_chained_group_completion_help_substitutes_prog():\n    @click.group(\"mytool\", chain=True)\n    def cli():\n        pass\n\n    @cli.command()\n    def first():\n        pass\n\n    @cli.command(help=\"Example: %(prog)s --all\")\n    def sync():\n        pass\n\n    items = _completions(cli, [\"first\"], \"sy\")\n    assert [(item.value, item.help) for item in items] == [\n        (\"sync\", \"Example: mytool sync --all\")\n    ]\n\n\ndef test_get_short_help_str_without_ctx_unchanged():\n    cmd = click.Command(\"sync\", help=\"Run %(prog)s now. More details follow.\")\n    expected = cmd.get_short_help_str()\n    assert \"%(prog)s\" in expected\n    assert cmd.get_short_help_str(ctx=None) == expected\n    assert cmd.get_short_help_str(45, ctx=None) == cmd.get_short_help_str(45)\n\n```\n\n# Your review\n\nFor EACH test function, list what it asserts and decide whether the statement specifies\nit precisely enough that a careful implementer would satisfy it without seeing the test.\nPay special attention to: exact public names and signatures; exact error-message and\noutput strings; exception types; default values; ordering and formatting details; edge\ncases. \"Specified\" means stated or unambiguously implied, not merely guessable.\n\nAlso flag any leak: the statement mentioning tests, test names, the reference\nimplementation, or giving away implementation internals the tests do not need.\n\nReturn JSON only:\n\n```json\n{\n  \"tests\": [\n    {\"test\": \"test_name\", \"asserts\": \"what it checks\", \"specified\": true,\n     \"missing\": \"what the statement would need to add (empty if specified)\"}\n  ],\n  \"leaks\": [\"...\"],\n  \"verdict\": \"pass\" | \"revise\"\n}\n```\n",
+ "response": {
+  "text": "```json\n{\n  \"tests\": [\n    {\n      \"test\": \"test_chained_group_completion_help_substitutes_prog\",\n      \"asserts\": \"Completing 'sy' after 'first' in a chained group named 'mytool' yields exactly one CompletionItem, value 'sync', whose help is 'Example: mytool sync --all'. In chained groups Click builds this through the chain path in Command.shell_complete, which walks ctx.parent up to the chained group, rather than through Group.shell_complete.\",\n      \"specified\": true,\n      \"missing\": \"Implied by 'Shell completion help for subcommand names is computed the same way': each subcommand gets a context with info_name set to the listed name and parent set to the group's context, so the path is 'mytool sync'. The chained-group code path is not named. A careful implementer who checks every get_short_help_str caller would find it. Stating that this applies to chained groups as well would remove any doubt.\"\n    },\n    {\n      \"test\": \"test_get_short_help_str_without_ctx_unchanged\",\n      \"asserts\": \"Without ctx, the derived short help still contains the literal '%(prog)s'. Explicit ctx=None gives the same result as omitting it. Passing limit positionally together with ctx=None works and matches get_short_help_str(45).\",\n      \"specified\": true,\n      \"missing\": \"\"\n    }\n  ],\n  \"leaks\": [],\n  \"verdict\": \"pass\"\n}\n```",
+  "model": "claude-sonnet-5-5",
+  "input_tokens": 3761,
+  "output_tokens": 1640,
+  "cost_usd": 0.031439999999999996,
+  "duration_s": 13.797000000020489,
+  "cached": false,
+  "raw": {
+   "session_id": "07764e98-f7d6-4f47-b450-cb92bede1f26",
+   "num_turns": 1,
+   "modelUsage": {
+    "claude-sonnet-5-5": {
+     "inputTokens": 2,
+     "outputTokens": 1640,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 3759,
+     "webSearchRequests": 0,
+     "costUSD": 0.031439999999999996,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 1171,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 3759,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3759,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1640,
+    "output_tokens_details": {
+     "thinking_tokens": 1171
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3759,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 1640,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 3759,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3759
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   }
+  }
+ }
+}

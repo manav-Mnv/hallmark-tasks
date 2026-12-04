@@ -23,7 +23,7 @@ license = "BSD-3-Clause"
 license_note = "Task derived from https://github.com/pallets/click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1; upstream code and the reference patch are distributed under BSD-3-Clause."
 generator = "taskfoundry"
 generator_version = "0.1.0"
-fail_to_pass_count = 10
+fail_to_pass_count = 12
 pass_to_pass_count = 2434
 solution_files = ["src/click/termui.py", "src/click/types.py"]
 test_files = ["tests/test_feature_dynamic_choice_from_context.py"]
@@ -38,6 +38,9 @@ backend = "claude-code"
 
 [metadata.harbor.lint]
 ignore = ["shared-verifier"]
+
+[metadata.mutation]
+equivalent = [{ id = "m002-drop-hunk", reason = "The dropped hunk only edits the docstring of click.termui.prompt (the show_choices description and a versionchanged note). The import of get_current_context and the _build_prompt change both stay, so prompt text and the context passed to the callable are identical. Only prompt.__doc__ differs, and that is not behaviour the statement specifies.", operator = "drop-hunk", fingerprint = "50b017ff3e37" }, { id = "m003-drop-hunk", reason = "The dropped hunk only changes the annotation of the `choices` key in ChoiceInfoDict, in both the TYPE_CHECKING branch and the runtime branch. A TypedDict is a plain dict at runtime and does not validate values, so to_info_dict() still returns a dict with \"choices\": None for a dynamic Choice. The annotation is never read when building, comparing or returning that dict, so only static type checking can see the difference.", operator = "drop-hunk", fingerprint = "502aee8ac111" }, { id = "m004-drop-hunk", reason = "The dropped hunk only adds text to the Choice class docstring (the callable description, the :param choices: entry and the versionchanged note). No code reads Choice.__doc__ to decide conversion, the metavar, completion, prompts or info dicts, so only the docstring differs.", operator = "drop-hunk", fingerprint = "6c16d827c189" }]
 
 [verifier]
 timeout_sec = 900.0

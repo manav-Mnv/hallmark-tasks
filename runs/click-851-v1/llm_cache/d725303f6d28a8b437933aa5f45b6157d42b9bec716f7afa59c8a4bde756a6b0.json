@@ -1,0 +1,71 @@
+{
+ "key": "d725303f6d28a8b437933aa5f45b6157d42b9bec716f7afa59c8a4bde756a6b0",
+ "model": "claude-sonnet-5-5",
+ "system": "You are a senior maintainer of a widely used open-source library, working inside\na task factory that turns real repositories into feature-development exercises\nfor coding agents. You write the kind of code and prose the project's own\nmaintainers would merge: idiomatic, typed where the project is typed, consistent\nwith its naming, docstring style, error-message wording and test conventions.\n\nGround rules:\n- Work only from the repository context you are given. Do not invent modules,\n  helpers or fixtures that are not shown or that you do not create yourself.\n- Features, not fixes: every change you propose adds new, observable,\n  documented behaviour. Never disguise a bug fix as a feature.\n- Follow the output format in each request exactly. When it asks for JSON,\n  return a single JSON value and nothing else. When it asks for tagged or\n  fenced sections, emit exactly those sections.\n",
+ "prompt": "You are reviewing a benchmark task for fairness. A coding agent will see only the task\nstatement below, implement the feature in `click`, and be graded by the hidden\ntests below. A task is fair only if every assertion in every test follows from what the\nstatement says (plus ordinary knowledge of the existing codebase).\n\n# Task statement\n\n<instruction>\n# Add `skip_unchanged` to atomic file writes so identical content leaves the target untouched\n\nBuild and codegen tools often write their outputs with `click.File(..., atomic=True)` or `click.open_file(..., atomic=True)`. Today an atomic write always replaces the target on close, even when the new content is byte-for-byte identical to what is already on disk. The target therefore gets a fresh modification time and a new inode. That needlessly triggers `make`, file watchers and `rsync`. An opt-in flag should let atomic writes leave the target alone when nothing would change.\n\n## API\n\nAdd a new keyword-only parameter `skip_unchanged: bool = False` to each of the following:\n\n- `click.File.__init__`. Store it as the public attribute `File.skip_unchanged`, which is `False` by default.\n- `click.open_file`, which covers both the lazy and non-lazy paths.\n- `click._compat.open_stream`.\n- `click.utils._LazyFile`.\n\nEach of these must pass the flag through, so that the resulting atomic file honours it on close. This applies whether the file is opened directly, through `open_file(..., lazy=True)`, or through a `File` parameter type with `lazy=True` or `lazy=False`.\n\n## Behaviour on close\n\nThese rules apply when an atomic file opened with `skip_unchanged=True` is closed:\n\n- **Target exists, same bytes.** If the target exists and its bytes are exactly equal to the bytes that were written, remove the temporary file and do not touch the target. The target's `os.stat(...).st_mtime_ns` and `st_ino` must stay the same, and so must its content.\n- **Target exists, different bytes.** If the target exists and its bytes differ, replace the target as atomic writes do today. Its content becomes the new bytes and its mtime changes. All of these cases count as changed:\n  - content of the same length with different bytes\n  - longer content\n  - shorter content\n  - empty content\n- **Target missing.** If the target does not exist, create it as today.\n- **No leftovers.** In every case, no temporary file may remain in the target's directory after close.\n- **Text mode.** Text mode is supported. The comparison is made on the encoded bytes as written to disk, not on the text. For example, suppose the target holds `\"é\"` encoded as UTF-8, and `\"é\"` is then written with `encoding=\"latin-1\"`. The bytes differ, so the target is replaced and ends up containing `b\"\\xe9\"`.\n\n## Validation\n\nPassing `skip_unchanged=True` without `atomic=True` raises `ValueError` with exactly this message:\n\n`'skip_unchanged' requires 'atomic=True'.`\n\nThe check is performed in each of these places:\n\n- `open_stream`\n- `open_file`, including when `lazy=True`\n- `File.__init__`, so the error is raised at construction and not when a value is converted\n- `_LazyFile`, on construction\n\nThe error must be raised before any file is created. The target path must not exist afterwards if it did not exist before.\n\n## `File.to_info_dict()`\n\nWhen `skip_unchanged` is enabled, `to_info_dict()` includes the key `\"skip_unchanged\": True` in addition to the existing keys. For example:\n\n```python\nclick.File(\"w\", encoding=\"utf-8\", atomic=True, skip_unchanged=True).to_info_dict()\n# {\"param_type\": \"File\", \"name\": \"filename\", \"mode\": \"w\",\n#  \"encoding\": \"utf-8\", \"skip_unchanged\": True}\n```\n\nWhen `skip_unchanged` is `False`, the key is omitted. The dict must then be exactly what it is today, for example `{\"param_type\": \"File\", \"name\": \"filename\", \"mode\": \"w\", \"encoding\": None}`.\n\n## Backwards compatibility\n\n- With the default `skip_unchanged=False`, all behaviour is identical to today.\n- Existing positional parameters keep their order.\n- `open_stream` continues to reject atomic `a` and `x` modes as it does today.\n\n## Example\n\n```python\n@click.command()\n@click.argument(\n    \"output\",\n    type=click.File(\"w\", encoding=\"utf-8\", atomic=True, skip_unchanged=True),\n)\ndef generate(output):\n    output.write(render())  # target's mtime is kept if the output is identical\n```\n\n</instruction>\n\n# Hidden tests\n\n```python\n# tests/test_feature_atomic_file_skip_unchanged.py (new tests only; the file's existing fixtures are in scope)\n\ndef test_open_stream_default_plain_write_is_unaffected(tmp_path):\n    path = tmp_path / \"out.txt\"\n\n    f, should_close = open_stream(path, \"w\", encoding=\"utf-8\")\n    assert should_close is True\n\n    with f:\n        f.write(\"data\")\n\n    assert path.read_text(encoding=\"utf-8\") == \"data\"\n    _no_leftovers(path)\n\n\ndef test_open_stream_atomic_default_replaces_identical_content(tmp_path):\n    path = tmp_path / \"out.bin\"\n    path.write_bytes(b\"generated\\n\")\n    _make_old(path)\n\n    f, should_close = open_stream(path, \"wb\", atomic=True)\n    assert should_close is True\n\n    with f:\n        f.write(b\"generated\\n\")\n\n    assert path.read_bytes() == b\"generated\\n\"\n    assert os.stat(path).st_mtime_ns != OLD_NS\n    _no_leftovers(path)\n\n```\n\n# Your review\n\nFor EACH test function, list what it asserts and decide whether the statement specifies\nit precisely enough that a careful implementer would satisfy it without seeing the test.\nPay special attention to: exact public names and signatures; exact error-message and\noutput strings; exception types; default values; ordering and formatting details; edge\ncases. \"Specified\" means stated or unambiguously implied, not merely guessable.\n\nAlso flag any leak: the statement mentioning tests, test names, the reference\nimplementation, or giving away implementation internals the tests do not need.\n\nReturn JSON only:\n\n```json\n{\n  \"tests\": [\n    {\"test\": \"test_name\", \"asserts\": \"what it checks\", \"specified\": true,\n     \"missing\": \"what the statement would need to add (empty if specified)\"}\n  ],\n  \"leaks\": [\"...\"],\n  \"verdict\": \"pass\" | \"revise\"\n}\n```\n",
+ "response": {
+  "text": "```json\n{\n  \"tests\": [\n    {\n      \"test\": \"test_open_stream_default_plain_write_is_unaffected\",\n      \"asserts\": \"A non-atomic open_stream(path, 'w', encoding='utf-8') returns should_close=True. The written text ends up in the target. No temporary or leftover files remain in the target's directory.\",\n      \"specified\": true,\n      \"missing\": \"\"\n    },\n    {\n      \"test\": \"test_open_stream_atomic_default_replaces_identical_content\",\n      \"asserts\": \"Setup: the target already holds b'generated\\\\n' and its mtime is set to an old value. An atomic binary write via open_stream(path, 'wb', atomic=True) with the default skip_unchanged returns should_close=True. Writing identical bytes still replaces the target: the content stays the same, st_mtime_ns differs from the old value, and no leftover files remain.\",\n      \"specified\": true,\n      \"missing\": \"\"\n    }\n  ],\n  \"leaks\": [],\n  \"verdict\": \"pass\"\n}\n```",
+  "model": "claude-sonnet-5-5",
+  "input_tokens": 3534,
+  "output_tokens": 611,
+  "cost_usd": 0.020242,
+  "duration_s": 6.562000000005355,
+  "cached": false,
+  "raw": {
+   "session_id": "c2ba24bd-427c-4c21-8cc0-8cdf2a8fa888",
+   "num_turns": 1,
+   "modelUsage": {
+    "claude-sonnet-5-5": {
+     "inputTokens": 2,
+     "outputTokens": 611,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 3532,
+     "webSearchRequests": 0,
+     "costUSD": 0.020242,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 272,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 3532,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3532,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 611,
+    "output_tokens_details": {
+     "thinking_tokens": 272
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3532,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 611,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 3532,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 3532
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   }
+  }
+ }
+}

@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T22:13:36+0530",
+  "generated_at": "2026-12-04T22:53:50+0530",
   "n_tasks": 5,
   "n_passed": 5,
   "totals": {
-    "mutation_killed": 55,
+    "mutation_killed": 61,
     "mutation_total": 79,
-    "mutation_equivalent": 0,
-    "mutation_raw_score": 0.6962025316455697,
-    "mutation_adjusted_score": 0.6962025316455697,
-    "n_mutation_score_ok": 0,
-    "n_equivalent_needs_review": 0,
+    "mutation_equivalent": 17,
+    "mutation_raw_score": 0.7721518987341772,
+    "mutation_adjusted_score": 0.9838709677419355,
+    "n_mutation_score_ok": 5,
+    "n_equivalent_needs_review": 1,
     "oracle_runs": 15,
     "oracle_runs_at_1": 15
   },
@@ -24,8 +24,8 @@
         1.0
       ],
       "mutation_total": 40,
-      "mutation_killed": 31,
-      "mutation_equivalent": 0,
+      "mutation_killed": 32,
+      "mutation_equivalent": 7,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -47,7 +47,8 @@
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
-        "9 surviving mutant(s), see report: m003-drop-hunk src/click/types.py: drop hunk 1/6; m004-drop-hunk src/click/types.py: drop hunk 2/6; m005-drop-hunk src/click/types.py: drop hunk 3/6; m009-drop-hunk src/click/utils.py: drop hunk 1/5; m017-int-off-by-one src/click/_compat.py line 465: 64 -> 65"
+        "equivalence claims needing review: ['m026-delete-raise']",
+        "1 surviving mutant(s), see report: m035-swap-bool src/click/_compat.py line 497: False -> True"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\lint.json",
@@ -60,8 +61,8 @@
         "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\summary.json"
       },
       "passed": true,
-      "mutation_score": 0.775,
-      "mutation_adjusted_score": 0.775,
+      "mutation_score": 0.8,
+      "mutation_adjusted_score": 0.9696969696969697,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 14,
@@ -85,7 +86,7 @@
         },
         "swap-bool": {
           "total": 11,
-          "killed": 9
+          "killed": 10
         },
         "swap-logic": {
           "total": 5,
@@ -98,56 +99,79 @@
           "operator": "drop-hunk",
           "description": "src/click/types.py: drop hunk 1/6",
           "fingerprint": "00cc9680e193",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The hunk only adds `skip_unchanged: te.NotRequired[bool]` to the `FileInfoDict` TypedDict. A TypedDict is a plain `dict` at runtime. The annotation on the local `info: FileInfoDict` inside `to_info_dict` is never evaluated, so the returned dict and every other runtime behaviour are identical.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m004-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/types.py: drop hunk 2/6",
           "fingerprint": "3c9e024c37a9",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The hunk only adds prose and a `versionchanged` note to the `File` class docstring. No code path reads the docstring, and the statement specifies no documentation text.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m005-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/types.py: drop hunk 3/6",
           "fingerprint": "13998b5ec364",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The hunk only adds the class-level annotation `skip_unchanged: bool` on `File`. A class-body annotation without a value creates no attribute; it only changes `File.__annotations__`. `__init__` still assigns `self.skip_unchanged`, so attribute access, validation, `to_info_dict` and convert behave the same.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m009-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/utils.py: drop hunk 1/5",
           "fingerprint": "56ca37dc688e",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The hunk only adds the class-level annotation `skip_unchanged: bool` on `_LazyFile`. That affects only `__annotations__`. `__init__` still assigns `self.skip_unchanged` and still validates it, and `open()` still forwards it.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m017-int-off-by-one",
           "operator": "int-off-by-one",
           "description": "src/click/_compat.py line 465: 64 -> 65",
           "fingerprint": "2d2030ec0d66",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "`_COMPARE_CHUNK_SIZE` is only the read size passed to `read()` on both regular files in the comparison loop. Sizes are checked first, and `read(n)` on a regular file returns exactly `min(n, remaining)` bytes. Both files are therefore read in aligned chunks, so the equal/not-equal result is the same for any positive chunk size.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m018-swap-bool",
           "operator": "swap-bool",
           "description": "src/click/_compat.py line 381: False -> True",
           "fingerprint": "b3018b6be96e",
-          "verdict": "surviving"
+          "verdict": "killed later"
         },
         {
           "id": "m023-int-off-by-one",
           "operator": "int-off-by-one",
           "description": "src/click/_compat.py line 465: 1024 -> 1025",
           "fingerprint": "cf82367c2076",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "Same reasoning as m017: the chunk size only changes how many bytes each `read()` returns from two regular files of equal size. Chunk boundaries stay aligned between the two files, so the comparison result cannot change.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m026-delete-raise",
           "operator": "delete-raise",
           "description": "src/click/utils.py lines 438-438: raise ValueError(\"'skip_unchanged' requires 'atomic=True'.\") -> pass",
           "fingerprint": "f8f09ae05482",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "When the check in `open_file` is skipped, the call reaches either `_LazyFile.__init__` (lazy) or `open_stream` (non-lazy). Both receive `skip_unchanged` and `atomic` unchanged and run the identical check as their first statement, before touching the filesystem or handling `'-'`. The same `ValueError` with the same message is raised before any file is created.",
+          "needs_review": true,
+          "review_reasons": [
+            "operator delete-raise rarely preserves behaviour"
+          ]
         },
         {
           "id": "m035-swap-bool",
@@ -159,26 +183,28 @@
       ],
       "mutation_claim_issues": [],
       "quality": {
-        "mutation_score_ok": false,
-        "mutation_raw_score": 0.775,
-        "mutation_adjusted_score": 0.775,
+        "mutation_score_ok": true,
+        "mutation_raw_score": 0.8,
+        "mutation_adjusted_score": 0.9696969696969697,
         "mutation_threshold": 0.8,
-        "equivalent_needs_review": []
+        "equivalent_needs_review": [
+          "m026-delete-raise"
+        ]
       },
       "timings_sec": {
-        "lint": 25.7,
-        "fastpath_reference": 11.9,
-        "fastpath_f2p_individual": 28.8,
-        "harbor_nop": 118.6,
-        "harbor_oracle": 71.1,
-        "mutation": 134.4
+        "lint": 4.5,
+        "fastpath_reference": 8.5,
+        "fastpath_f2p_individual": 24.5,
+        "harbor_nop": 52.5,
+        "harbor_oracle": 59.3,
+        "mutation": 108.4
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 118.6,
+          "seconds": 52.5,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -187,7 +213,7 @@
             1.0,
             1.0
           ],
-          "seconds": 71.1,
+          "seconds": 59.3,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -203,7 +229,7 @@
       ],
       "mutation_total": 2,
       "mutation_killed": 1,
-      "mutation_equivalent": 0,
+      "mutation_equivalent": 1,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -224,8 +250,7 @@
         "oracle_trials_clean": true
       },
       "notes": [
-        "lint: accepted by design: ['shared-verifier']",
-        "1 surviving mutant(s), see report: m000-drop-hunk src/click/testing.py: drop hunk 1/2"
+        "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\lint.json",
@@ -239,7 +264,7 @@
       },
       "passed": true,
       "mutation_score": 0.5,
-      "mutation_adjusted_score": 0.5,
+      "mutation_adjusted_score": 1.0,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 2,
@@ -252,31 +277,34 @@
           "operator": "drop-hunk",
           "description": "src/click/testing.py: drop hunk 1/2",
           "fingerprint": "65b054cc54c2",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The dropped hunk only removes `from .shell_completion import CompletionItem` from inside the `if t.TYPE_CHECKING:` block. That block never runs at runtime, so the module namespace is the same in both versions. `src/click/testing.py` uses `from __future__ import annotations`, so the `list[CompletionItem[t.Any]]` return annotation stays an unevaluated string. `complete()` imports `ShellComplete` locally and builds `CompletionItem` objects through `shell_completion` itself, so its runtime behaviour is unchanged. One might expect `typing.get_type_hints(CliRunner.complete)` to tell the versions apart. It cannot: it already raises `NameError` in the reference, because the `cli: Command` annotation refers to `Command`, which is also imported only under `TYPE_CHECKING`. No caller can observe a difference.",
+          "needs_review": false,
+          "review_reasons": []
         }
       ],
       "mutation_claim_issues": [],
       "quality": {
-        "mutation_score_ok": false,
+        "mutation_score_ok": true,
         "mutation_raw_score": 0.5,
-        "mutation_adjusted_score": 0.5,
+        "mutation_adjusted_score": 1.0,
         "mutation_threshold": 0.8,
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 5.9,
-        "fastpath_reference": 9.5,
-        "fastpath_f2p_individual": 13.8,
-        "harbor_nop": 54.3,
-        "harbor_oracle": 64.2,
-        "mutation": 10.1
+        "lint": 3.8,
+        "fastpath_reference": 8.3,
+        "fastpath_f2p_individual": 12.1,
+        "harbor_nop": 50.5,
+        "harbor_oracle": 58.4,
+        "mutation": 9.3
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 54.3,
+          "seconds": 50.5,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -285,7 +313,7 @@
             1.0,
             1.0
           ],
-          "seconds": 64.2,
+          "seconds": 58.4,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -301,7 +329,7 @@
       ],
       "mutation_total": 13,
       "mutation_killed": 8,
-      "mutation_equivalent": 0,
+      "mutation_equivalent": 5,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -322,8 +350,7 @@
         "oracle_trials_clean": true
       },
       "notes": [
-        "lint: accepted by design: ['shared-verifier']",
-        "5 surviving mutant(s), see report: m000-drop-hunk src/click/core.py: drop hunk 1/10; m001-drop-hunk src/click/core.py: drop hunk 2/10; m004-drop-hunk src/click/core.py: drop hunk 5/10; m005-drop-hunk src/click/core.py: drop hunk 6/10; m006-drop-hunk src/click/core.py: drop hunk 7/10"
+        "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\lint.json",
@@ -337,7 +364,7 @@
       },
       "passed": true,
       "mutation_score": 0.6153846153846154,
-      "mutation_adjusted_score": 0.6153846153846154,
+      "mutation_adjusted_score": 1.0,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 10,
@@ -354,59 +381,74 @@
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 1/10",
           "fingerprint": "daadac0567f4",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "Drops only text from the `Context` class docstring: the `:param show_envvar:` entry and the `versionchanged:: 8.6` note. Docstring text has no effect on what the code does. The constructor parameter, the inheritance from the parent and the `ctx.show_envvar` assignment (hunks 3 and 4) are all still present.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m001-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 2/10",
           "fingerprint": "a4b1601614bc",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "Drops only the class-body annotation `show_envvar: bool | None` on `Context`. A bare annotation with no value in a class body creates no class attribute and does nothing at runtime; it only adds an entry to `Context.__annotations__`. `Context.__init__` still always sets `self.show_envvar`, so reading the attribute, inheriting it from a parent and the resolution in `Option._should_show_envvar` all behave the same. Only static type checkers and annotation introspection could see the difference, and the statement specifies neither.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m004-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 5/10",
           "fingerprint": "4a6e1d7c25bb",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "Reverts only the wording of the `:param show_envvar:` entry in the `Option` class docstring. This is documentation text and has no effect on runtime behaviour. The default change to `None` (hunk 8) and the resolution logic (hunks 9 and 10) are still present.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m005-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 6/10",
           "fingerprint": "e585f7e36378",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "Drops only the `versionchanged:: 8.6` note from the `Option` class docstring. This is documentation text and has no effect on runtime behaviour.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m006-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 7/10",
           "fingerprint": "9a5dae7e52e0",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "Reverts only the class-body annotation on `Option` from `show_envvar: bool | None` back to `show_envvar: bool`. Annotations are not enforced at runtime. `Option.__init__` still defaults the parameter to `None` and stores it on `self.show_envvar`, so `click.Option(['--name']).show_envvar is None` holds and `_should_show_envvar` resolves the same way. Only static type checking or `__annotations__` introspection could notice the change, and the statement specifies neither.",
+          "needs_review": false,
+          "review_reasons": []
         }
       ],
       "mutation_claim_issues": [],
       "quality": {
-        "mutation_score_ok": false,
+        "mutation_score_ok": true,
         "mutation_raw_score": 0.6153846153846154,
-        "mutation_adjusted_score": 0.6153846153846154,
+        "mutation_adjusted_score": 1.0,
         "mutation_threshold": 0.8,
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 4.2,
+        "lint": 3.1,
         "fastpath_reference": 8.8,
-        "fastpath_f2p_individual": 23.1,
-        "harbor_nop": 48.0,
-        "harbor_oracle": 60.4,
-        "mutation": 103.9
+        "fastpath_f2p_individual": 20.5,
+        "harbor_nop": 50.7,
+        "harbor_oracle": 62.1,
+        "mutation": 121.1
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 48.0,
+          "seconds": 50.7,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -415,7 +457,7 @@
             1.0,
             1.0
           ],
-          "seconds": 60.4,
+          "seconds": 62.1,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -430,8 +472,8 @@
         1.0
       ],
       "mutation_total": 13,
-      "mutation_killed": 9,
-      "mutation_equivalent": 0,
+      "mutation_killed": 10,
+      "mutation_equivalent": 3,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -452,8 +494,7 @@
         "oracle_trials_clean": true
       },
       "notes": [
-        "lint: accepted by design: ['shared-verifier']",
-        "4 surviving mutant(s), see report: m002-drop-hunk src/click/termui.py: drop hunk 3/3; m003-drop-hunk src/click/types.py: drop hunk 1/7; m004-drop-hunk src/click/types.py: drop hunk 2/7; m007-drop-hunk src/click/types.py: drop hunk 5/7"
+        "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\lint.json",
@@ -466,12 +507,12 @@
         "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\summary.json"
       },
       "passed": true,
-      "mutation_score": 0.6923076923076923,
-      "mutation_adjusted_score": 0.6923076923076923,
+      "mutation_score": 0.7692307692307693,
+      "mutation_adjusted_score": 1.0,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 10,
-          "killed": 6
+          "killed": 7
         },
         "swap-bool": {
           "total": 2,
@@ -488,52 +529,61 @@
           "operator": "drop-hunk",
           "description": "src/click/termui.py: drop hunk 3/3",
           "fingerprint": "50b017ff3e37",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The dropped hunk only edits the docstring of click.termui.prompt (the show_choices description and a versionchanged note). The import of get_current_context and the _build_prompt change both stay, so prompt text and the context passed to the callable are identical. Only prompt.__doc__ differs, and that is not behaviour the statement specifies.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m003-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/types.py: drop hunk 1/7",
           "fingerprint": "502aee8ac111",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The dropped hunk only changes the annotation of the `choices` key in ChoiceInfoDict, in both the TYPE_CHECKING branch and the runtime branch. A TypedDict is a plain dict at runtime and does not validate values, so to_info_dict() still returns a dict with \"choices\": None for a dynamic Choice. The annotation is never read when building, comparing or returning that dict, so only static type checking can see the difference.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m004-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/types.py: drop hunk 2/7",
           "fingerprint": "6c16d827c189",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "The dropped hunk only adds text to the Choice class docstring (the callable description, the :param choices: entry and the versionchanged note). No code reads Choice.__doc__ to decide conversion, the metavar, completion, prompts or info dicts, so only the docstring differs.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m007-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/types.py: drop hunk 5/7",
           "fingerprint": "5fb9c6da5932",
-          "verdict": "surviving"
+          "verdict": "killed later"
         }
       ],
       "mutation_claim_issues": [],
       "quality": {
-        "mutation_score_ok": false,
-        "mutation_raw_score": 0.6923076923076923,
-        "mutation_adjusted_score": 0.6923076923076923,
+        "mutation_score_ok": true,
+        "mutation_raw_score": 0.7692307692307693,
+        "mutation_adjusted_score": 1.0,
         "mutation_threshold": 0.8,
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 6.0,
-        "fastpath_reference": 9.5,
-        "fastpath_f2p_individual": 15.9,
-        "harbor_nop": 55.4,
-        "harbor_oracle": 63.8,
-        "mutation": 915.6
+        "lint": 8.0,
+        "fastpath_reference": 11.1,
+        "fastpath_f2p_individual": 21.5,
+        "harbor_nop": 65.6,
+        "harbor_oracle": 53.5,
+        "mutation": 917.1
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 55.4,
+          "seconds": 65.6,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -542,7 +592,7 @@
             1.0,
             1.0
           ],
-          "seconds": 63.8,
+          "seconds": 53.5,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -557,8 +607,8 @@
         1.0
       ],
       "mutation_total": 11,
-      "mutation_killed": 6,
-      "mutation_equivalent": 0,
+      "mutation_killed": 10,
+      "mutation_equivalent": 1,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -579,8 +629,7 @@
         "oracle_trials_clean": true
       },
       "notes": [
-        "lint: accepted by design: ['shared-verifier']",
-        "5 surviving mutant(s), see report: m003-drop-hunk src/click/core.py: drop hunk 4/9; m006-drop-hunk src/click/core.py: drop hunk 7/9; m008-drop-hunk src/click/core.py: drop hunk 9/9; m009-int-off-by-one src/click/core.py line 1266: 45 -> 46; m010-swap-logic src/click/core.py line 1280: and -> or"
+        "lint: accepted by design: ['shared-verifier']"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\lint.json",
@@ -593,20 +642,20 @@
         "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\summary.json"
       },
       "passed": true,
-      "mutation_score": 0.5454545454545454,
-      "mutation_adjusted_score": 0.5454545454545454,
+      "mutation_score": 0.9090909090909091,
+      "mutation_adjusted_score": 1.0,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 9,
-          "killed": 6
+          "killed": 8
         },
         "int-off-by-one": {
           "total": 1,
-          "killed": 0
+          "killed": 1
         },
         "swap-logic": {
           "total": 1,
-          "killed": 0
+          "killed": 1
         }
       },
       "mutation_verdicts": [
@@ -615,59 +664,62 @@
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 4/9",
           "fingerprint": "297fccbc2972",
-          "verdict": "surviving"
+          "verdict": "equivalent",
+          "reason": "Hunk 4/9 only replaces the docstring of Command.format_help_text. The substitution itself, `text = _substitute_prog(text, ctx)`, is hunk 5/9, and the mutant still applies it. Help rendering, short help, epilog and completion all run the same code, so the only difference is the method's __doc__ string, which no help output or API result reads.",
+          "needs_review": false,
+          "review_reasons": []
         },
         {
           "id": "m006-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 7/9",
           "fingerprint": "8c28ca69ad49",
-          "verdict": "surviving"
+          "verdict": "killed later"
         },
         {
           "id": "m008-drop-hunk",
           "operator": "drop-hunk",
           "description": "src/click/core.py: drop hunk 9/9",
           "fingerprint": "502afb42dc5f",
-          "verdict": "surviving"
+          "verdict": "killed later"
         },
         {
           "id": "m009-int-off-by-one",
           "operator": "int-off-by-one",
           "description": "src/click/core.py line 1266: 45 -> 46",
           "fingerprint": "ba996c0e1c82",
-          "verdict": "surviving"
+          "verdict": "killed later"
         },
         {
           "id": "m010-swap-logic",
           "operator": "swap-logic",
           "description": "src/click/core.py line 1280: and -> or",
           "fingerprint": "0b9e187d77ed",
-          "verdict": "surviving"
+          "verdict": "killed later"
         }
       ],
       "mutation_claim_issues": [],
       "quality": {
-        "mutation_score_ok": false,
-        "mutation_raw_score": 0.5454545454545454,
-        "mutation_adjusted_score": 0.5454545454545454,
+        "mutation_score_ok": true,
+        "mutation_raw_score": 0.9090909090909091,
+        "mutation_adjusted_score": 1.0,
         "mutation_threshold": 0.8,
         "equivalent_needs_review": []
       },
       "timings_sec": {
-        "lint": 4.6,
-        "fastpath_reference": 10.0,
-        "fastpath_f2p_individual": 13.8,
-        "harbor_nop": 53.6,
-        "harbor_oracle": 58.3,
-        "mutation": 34.3
+        "lint": 9.2,
+        "fastpath_reference": 16.8,
+        "fastpath_f2p_individual": 33.9,
+        "harbor_nop": 75.1,
+        "harbor_oracle": 81.7,
+        "mutation": 45.2
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 53.6,
+          "seconds": 75.1,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -676,7 +728,7 @@
             1.0,
             1.0
           ],
-          "seconds": 58.3,
+          "seconds": 81.7,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name oracle --no-delete -y"
         }
       }

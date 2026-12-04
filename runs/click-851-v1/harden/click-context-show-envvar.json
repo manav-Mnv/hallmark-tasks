@@ -1,0 +1,107 @@
+{
+  "task_id": "click-context-show-envvar",
+  "survivor_source": "validate",
+  "survivors": [
+    {
+      "id": "m000-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 1/10",
+      "fingerprint": "daadac0567f4"
+    },
+    {
+      "id": "m001-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 2/10",
+      "fingerprint": "a4b1601614bc"
+    },
+    {
+      "id": "m004-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 5/10",
+      "fingerprint": "4a6e1d7c25bb"
+    },
+    {
+      "id": "m005-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 6/10",
+      "fingerprint": "e585f7e36378"
+    },
+    {
+      "id": "m006-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 7/10",
+      "fingerprint": "9a5dae7e52e0"
+    }
+  ],
+  "carried_equivalent": [],
+  "model": {
+    "verdicts": {
+      "m000-drop-hunk": {
+        "id": "m000-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "Drops only text from the `Context` class docstring: the `:param show_envvar:` entry and the `versionchanged:: 8.6` note. Docstring text has no effect on what the code does. The constructor parameter, the inheritance from the parent and the `ctx.show_envvar` assignment (hunks 3 and 4) are all still present."
+      },
+      "m001-drop-hunk": {
+        "id": "m001-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "Drops only the class-body annotation `show_envvar: bool | None` on `Context`. A bare annotation with no value in a class body creates no class attribute and does nothing at runtime; it only adds an entry to `Context.__annotations__`. `Context.__init__` still always sets `self.show_envvar`, so reading the attribute, inheriting it from a parent and the resolution in `Option._should_show_envvar` all behave the same. Only static type checkers and annotation introspection could see the difference, and the statement specifies neither."
+      },
+      "m004-drop-hunk": {
+        "id": "m004-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "Reverts only the wording of the `:param show_envvar:` entry in the `Option` class docstring. This is documentation text and has no effect on runtime behaviour. The default change to `None` (hunk 8) and the resolution logic (hunks 9 and 10) are still present."
+      },
+      "m005-drop-hunk": {
+        "id": "m005-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "Drops only the `versionchanged:: 8.6` note from the `Option` class docstring. This is documentation text and has no effect on runtime behaviour."
+      },
+      "m006-drop-hunk": {
+        "id": "m006-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "Reverts only the class-body annotation on `Option` from `show_envvar: bool | None` back to `show_envvar: bool`. Annotations are not enforced at runtime. `Option.__init__` still defaults the parameter to `None` and stores it on `self.show_envvar`, so `click.Option(['--name']).show_envvar is None` holds and `_should_show_envvar` resolves the same way. Only static type checking or `__annotations__` introspection could notice the change, and the statement specifies neither."
+      }
+    },
+    "problems": [],
+    "skipped_code": [],
+    "addition": ""
+  },
+  "rounds": [],
+  "instruction_addition": {
+    "text": "",
+    "accepted": false,
+    "problems": []
+  },
+  "accepted_tests": {},
+  "rejected_tests": {},
+  "rejected_equivalent": {},
+  "mutant_errors": [],
+  "result": {
+    "added_tests": [],
+    "killed": [],
+    "equivalent": [
+      {
+        "id": "m000-drop-hunk",
+        "reason": "Drops only text from the `Context` class docstring: the `:param show_envvar:` entry and the `versionchanged:: 8.6` note. Docstring text has no effect on what the code does. The constructor parameter, the inheritance from the parent and the `ctx.show_envvar` assignment (hunks 3 and 4) are all still present."
+      },
+      {
+        "id": "m001-drop-hunk",
+        "reason": "Drops only the class-body annotation `show_envvar: bool | None` on `Context`. A bare annotation with no value in a class body creates no class attribute and does nothing at runtime; it only adds an entry to `Context.__annotations__`. `Context.__init__` still always sets `self.show_envvar`, so reading the attribute, inheriting it from a parent and the resolution in `Option._should_show_envvar` all behave the same. Only static type checkers and annotation introspection could see the difference, and the statement specifies neither."
+      },
+      {
+        "id": "m004-drop-hunk",
+        "reason": "Reverts only the wording of the `:param show_envvar:` entry in the `Option` class docstring. This is documentation text and has no effect on runtime behaviour. The default change to `None` (hunk 8) and the resolution logic (hunks 9 and 10) are still present."
+      },
+      {
+        "id": "m005-drop-hunk",
+        "reason": "Drops only the `versionchanged:: 8.6` note from the `Option` class docstring. This is documentation text and has no effect on runtime behaviour."
+      },
+      {
+        "id": "m006-drop-hunk",
+        "reason": "Reverts only the class-body annotation on `Option` from `show_envvar: bool | None` back to `show_envvar: bool`. Annotations are not enforced at runtime. `Option.__init__` still defaults the parameter to `None` and stores it on `self.show_envvar`, so `click.Option(['--name']).show_envvar is None` holds and `_should_show_envvar` resolves the same way. Only static type checking or `__annotations__` introspection could notice the change, and the statement specifies neither."
+      }
+    ],
+    "still_surviving": [],
+    "instruction_changed": false
+  }
+}

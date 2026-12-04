@@ -8,8 +8,8 @@
     1.0
   ],
   "mutation_total": 13,
-  "mutation_killed": 9,
-  "mutation_equivalent": 0,
+  "mutation_killed": 10,
+  "mutation_equivalent": 3,
   "lint_ok": true,
   "gates": {
     "files_present": true,
@@ -30,8 +30,7 @@
     "oracle_trials_clean": true
   },
   "notes": [
-    "lint: accepted by design: ['shared-verifier']",
-    "4 surviving mutant(s), see report: m002-drop-hunk src/click/termui.py: drop hunk 3/3; m003-drop-hunk src/click/types.py: drop hunk 1/7; m004-drop-hunk src/click/types.py: drop hunk 2/7; m007-drop-hunk src/click/types.py: drop hunk 5/7"
+    "lint: accepted by design: ['shared-verifier']"
   ],
   "log_paths": {
     "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\lint.json",

@@ -1,4 +1,5 @@
 import click
+from click.shell_completion import ShellComplete
 
 
 def test_help_text_prog_replaced_with_invoked_name(runner):
@@ -128,3 +129,59 @@ def test_substitution_after_deprecation_label(runner):
         "  old  Use mytool old. (DEPRECATED: use mytool old-new)"
         in result.output.splitlines()
     )
+
+
+def _completions(cli, args, incomplete):
+    comp = ShellComplete(cli, {}, cli.name, "_CLICK_COMPLETE")
+    return comp.get_completions(args, incomplete)
+
+
+def test_group_completion_help_substitutes_prog():
+    @click.group("mytool")
+    def cli():
+        pass
+
+    @cli.command(help="Example: %(prog)s --all")
+    def sync():
+        pass
+
+    items = _completions(cli, [], "sy")
+    assert [(item.value, item.help) for item in items] == [
+        ("sync", "Example: mytool sync --all")
+    ]
+
+
+def test_get_short_help_str_default_limit_is_45():
+    help_text = "Synchronise every remote branch with the host!"
+    assert len(help_text) == 46
+    cmd = click.Command("sync", help=help_text)
+    assert cmd.get_short_help_str() == cmd.get_short_help_str(45)
+    ctx = click.Context(cmd, info_name="sync")
+    assert cmd.get_short_help_str(ctx=ctx) == cmd.get_short_help_str(45, ctx=ctx)
+
+
+def test_chained_group_completion_help_substitutes_prog():
+    @click.group("mytool", chain=True)
+    def cli():
+        pass
+
+    @cli.command()
+    def first():
+        pass
+
+    @cli.command(help="Example: %(prog)s --all")
+    def sync():
+        pass
+
+    items = _completions(cli, ["first"], "sy")
+    assert [(item.value, item.help) for item in items] == [
+        ("sync", "Example: mytool sync --all")
+    ]
+
+
+def test_get_short_help_str_without_ctx_unchanged():
+    cmd = click.Command("sync", help="Run %(prog)s now. More details follow.")
+    expected = cmd.get_short_help_str()
+    assert "%(prog)s" in expected
+    assert cmd.get_short_help_str(ctx=None) == expected
+    assert cmd.get_short_help_str(45, ctx=None) == cmd.get_short_help_str(45)

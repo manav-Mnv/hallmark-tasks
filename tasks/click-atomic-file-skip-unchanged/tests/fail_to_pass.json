@@ -16,5 +16,7 @@
   "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[open_file-lazy]",
   "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[open_file]",
   "tests/test_feature_atomic_file_skip_unchanged.py::test_skip_unchanged_requires_atomic[open_stream]",
-  "tests/test_feature_atomic_file_skip_unchanged.py::test_text_compared_on_encoded_bytes"
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_text_compared_on_encoded_bytes",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_default_plain_write_is_unaffected",
+  "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_atomic_default_replaces_identical_content"
 ]

@@ -9,7 +9,7 @@
   ],
   "mutation_total": 2,
   "mutation_killed": 1,
-  "mutation_equivalent": 0,
+  "mutation_equivalent": 1,
   "lint_ok": true,
   "gates": {
     "files_present": true,
@@ -30,8 +30,7 @@
     "oracle_trials_clean": true
   },
   "notes": [
-    "lint: accepted by design: ['shared-verifier']",
-    "1 surviving mutant(s), see report: m000-drop-hunk src/click/testing.py: drop hunk 1/2"
+    "lint: accepted by design: ['shared-verifier']"
   ],
   "log_paths": {
     "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\lint.json",

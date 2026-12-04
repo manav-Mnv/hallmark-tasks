@@ -8,5 +8,7 @@
   "tests/test_feature_dynamic_choice_from_context.py::test_invalid_messages_single_and_empty",
   "tests/test_feature_dynamic_choice_from_context.py::test_prompt_shows_dynamic_choices_with_context",
   "tests/test_feature_dynamic_choice_from_context.py::test_prompt_without_context_passes_none",
-  "tests/test_feature_dynamic_choice_from_context.py::test_to_info_dict_dynamic"
+  "tests/test_feature_dynamic_choice_from_context.py::test_to_info_dict_dynamic",
+  "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_matches_static",
+  "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_receives_context"
 ]

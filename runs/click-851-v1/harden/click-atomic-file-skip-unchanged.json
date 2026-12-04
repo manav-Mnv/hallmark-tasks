@@ -1,0 +1,281 @@
+{
+  "task_id": "click-atomic-file-skip-unchanged",
+  "survivor_source": "validate",
+  "survivors": [
+    {
+      "id": "m003-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/types.py: drop hunk 1/6",
+      "fingerprint": "00cc9680e193"
+    },
+    {
+      "id": "m004-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/types.py: drop hunk 2/6",
+      "fingerprint": "3c9e024c37a9"
+    },
+    {
+      "id": "m005-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/types.py: drop hunk 3/6",
+      "fingerprint": "13998b5ec364"
+    },
+    {
+      "id": "m009-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/utils.py: drop hunk 1/5",
+      "fingerprint": "56ca37dc688e"
+    },
+    {
+      "id": "m017-int-off-by-one",
+      "operator": "int-off-by-one",
+      "description": "src/click/_compat.py line 465: 64 -> 65",
+      "fingerprint": "2d2030ec0d66"
+    },
+    {
+      "id": "m018-swap-bool",
+      "operator": "swap-bool",
+      "description": "src/click/_compat.py line 381: False -> True",
+      "fingerprint": "b3018b6be96e"
+    },
+    {
+      "id": "m023-int-off-by-one",
+      "operator": "int-off-by-one",
+      "description": "src/click/_compat.py line 465: 1024 -> 1025",
+      "fingerprint": "cf82367c2076"
+    },
+    {
+      "id": "m026-delete-raise",
+      "operator": "delete-raise",
+      "description": "src/click/utils.py lines 438-438: raise ValueError(\"'skip_unchanged' requires 'atomic=True'.\") -> pass",
+      "fingerprint": "f8f09ae05482"
+    },
+    {
+      "id": "m035-swap-bool",
+      "operator": "swap-bool",
+      "description": "src/click/_compat.py line 497: False -> True",
+      "fingerprint": "9849bbe1483d"
+    }
+  ],
+  "carried_equivalent": [],
+  "model": {
+    "verdicts": {
+      "m003-drop-hunk": {
+        "id": "m003-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "The hunk only adds `skip_unchanged: te.NotRequired[bool]` to the `FileInfoDict` TypedDict. A TypedDict is a plain `dict` at runtime. The annotation on the local `info: FileInfoDict` inside `to_info_dict` is never evaluated, so the returned dict and every other runtime behaviour are identical."
+      },
+      "m004-drop-hunk": {
+        "id": "m004-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "The hunk only adds prose and a `versionchanged` note to the `File` class docstring. No code path reads the docstring, and the statement specifies no documentation text."
+      },
+      "m005-drop-hunk": {
+        "id": "m005-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "The hunk only adds the class-level annotation `skip_unchanged: bool` on `File`. A class-body annotation without a value creates no attribute; it only changes `File.__annotations__`. `__init__` still assigns `self.skip_unchanged`, so attribute access, validation, `to_info_dict` and convert behave the same."
+      },
+      "m009-drop-hunk": {
+        "id": "m009-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "The hunk only adds the class-level annotation `skip_unchanged: bool` on `_LazyFile`. That affects only `__annotations__`. `__init__` still assigns `self.skip_unchanged` and still validates it, and `open()` still forwards it."
+      },
+      "m017-int-off-by-one": {
+        "id": "m017-int-off-by-one",
+        "verdict": "equivalent",
+        "reason": "`_COMPARE_CHUNK_SIZE` is only the read size passed to `read()` on both regular files in the comparison loop. Sizes are checked first, and `read(n)` on a regular file returns exactly `min(n, remaining)` bytes. Both files are therefore read in aligned chunks, so the equal/not-equal result is the same for any positive chunk size."
+      },
+      "m018-swap-bool": {
+        "id": "m018-swap-bool",
+        "verdict": "gap",
+        "tests": [
+          "test_open_stream_default_plain_write_is_unaffected",
+          "test_open_stream_atomic_default_replaces_identical_content"
+        ],
+        "needs_instruction": false
+      },
+      "m023-int-off-by-one": {
+        "id": "m023-int-off-by-one",
+        "verdict": "equivalent",
+        "reason": "Same reasoning as m017: the chunk size only changes how many bytes each `read()` returns from two regular files of equal size. Chunk boundaries stay aligned between the two files, so the comparison result cannot change."
+      },
+      "m026-delete-raise": {
+        "id": "m026-delete-raise",
+        "verdict": "equivalent",
+        "reason": "When the check in `open_file` is skipped, the call reaches either `_LazyFile.__init__` (lazy) or `open_stream` (non-lazy). Both receive `skip_unchanged` and `atomic` unchanged and run the identical check as their first statement, before touching the filesystem or handling `'-'`. The same `ValueError` with the same message is raised before any file is created."
+      },
+      "m035-swap-bool": {
+        "id": "m035-swap-bool",
+        "verdict": "equivalent",
+        "reason": "`_AtomicFile` is constructed in exactly one place, `open_stream`, and that call always passes `skip_unchanged=skip_unchanged` explicitly. The default value of the keyword-only parameter is therefore never used."
+      }
+    },
+    "problems": [],
+    "skipped_code": [],
+    "addition": ""
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "candidates": [
+        "test_open_stream_default_plain_write_is_unaffected",
+        "test_open_stream_atomic_default_replaces_identical_content"
+      ],
+      "alignment_failures": {},
+      "review_verdict": "pass",
+      "verification": {
+        "nodes": {
+          "test_open_stream_default_plain_write_is_unaffected": [
+            "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_default_plain_write_is_unaffected"
+          ],
+          "test_open_stream_atomic_default_replaces_identical_content": [
+            "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_atomic_default_replaces_identical_content"
+          ]
+        },
+        "failures": {
+          "test_open_stream_default_plain_write_is_unaffected": "passes on the unmodified codebase, so it does not test the feature",
+          "test_open_stream_atomic_default_replaces_identical_content": "passes on the unmodified codebase, so it does not test the feature"
+        },
+        "kills": {
+          "test_open_stream_default_plain_write_is_unaffected": [
+            "m018-swap-bool"
+          ],
+          "test_open_stream_atomic_default_replaces_identical_content": [
+            "m018-swap-bool"
+          ]
+        },
+        "regressions": [],
+        "mutant_errors": {},
+        "mutant_status": {
+          "m003-drop-hunk": "ran",
+          "m004-drop-hunk": "ran",
+          "m005-drop-hunk": "ran",
+          "m009-drop-hunk": "ran",
+          "m017-int-off-by-one": "ran",
+          "m018-swap-bool": "ran",
+          "m023-int-off-by-one": "ran",
+          "m026-delete-raise": "ran",
+          "m035-swap-bool": "ran"
+        }
+      }
+    },
+    {
+      "round": 2,
+      "candidates": [
+        "test_open_stream_default_plain_write_is_unaffected",
+        "test_open_stream_atomic_default_replaces_identical_content"
+      ],
+      "alignment_failures": {},
+      "review_verdict": "pass",
+      "verification": {
+        "nodes": {
+          "test_open_stream_default_plain_write_is_unaffected": [
+            "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_default_plain_write_is_unaffected"
+          ],
+          "test_open_stream_atomic_default_replaces_identical_content": [
+            "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_atomic_default_replaces_identical_content"
+          ]
+        },
+        "failures": {},
+        "kills": {
+          "test_open_stream_default_plain_write_is_unaffected": [
+            "m018-swap-bool"
+          ],
+          "test_open_stream_atomic_default_replaces_identical_content": [
+            "m018-swap-bool"
+          ]
+        },
+        "regressions": [],
+        "mutant_errors": {},
+        "mutant_status": {
+          "m003-drop-hunk": "ran",
+          "m004-drop-hunk": "ran",
+          "m005-drop-hunk": "ran",
+          "m009-drop-hunk": "ran",
+          "m017-int-off-by-one": "ran",
+          "m018-swap-bool": "ran",
+          "m023-int-off-by-one": "ran",
+          "m026-delete-raise": "ran",
+          "m035-swap-bool": "ran"
+        }
+      }
+    }
+  ],
+  "instruction_addition": {
+    "text": "",
+    "accepted": false,
+    "problems": []
+  },
+  "accepted_tests": {
+    "test_open_stream_default_plain_write_is_unaffected": {
+      "nodes": [
+        "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_default_plain_write_is_unaffected"
+      ],
+      "kills": [
+        "m018-swap-bool"
+      ],
+      "targets": [
+        "m018-swap-bool"
+      ]
+    },
+    "test_open_stream_atomic_default_replaces_identical_content": {
+      "nodes": [
+        "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_atomic_default_replaces_identical_content"
+      ],
+      "kills": [
+        "m018-swap-bool"
+      ],
+      "targets": [
+        "m018-swap-bool"
+      ]
+    }
+  },
+  "rejected_tests": {},
+  "rejected_equivalent": {
+    "m035-swap-bool": "swap-bool rarely preserves behaviour and the reason does not say why the change is unobservable"
+  },
+  "mutant_errors": [],
+  "result": {
+    "added_tests": [
+      "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_default_plain_write_is_unaffected",
+      "tests/test_feature_atomic_file_skip_unchanged.py::test_open_stream_atomic_default_replaces_identical_content"
+    ],
+    "killed": [
+      "m018-swap-bool"
+    ],
+    "equivalent": [
+      {
+        "id": "m003-drop-hunk",
+        "reason": "The hunk only adds `skip_unchanged: te.NotRequired[bool]` to the `FileInfoDict` TypedDict. A TypedDict is a plain `dict` at runtime. The annotation on the local `info: FileInfoDict` inside `to_info_dict` is never evaluated, so the returned dict and every other runtime behaviour are identical."
+      },
+      {
+        "id": "m004-drop-hunk",
+        "reason": "The hunk only adds prose and a `versionchanged` note to the `File` class docstring. No code path reads the docstring, and the statement specifies no documentation text."
+      },
+      {
+        "id": "m005-drop-hunk",
+        "reason": "The hunk only adds the class-level annotation `skip_unchanged: bool` on `File`. A class-body annotation without a value creates no attribute; it only changes `File.__annotations__`. `__init__` still assigns `self.skip_unchanged`, so attribute access, validation, `to_info_dict` and convert behave the same."
+      },
+      {
+        "id": "m009-drop-hunk",
+        "reason": "The hunk only adds the class-level annotation `skip_unchanged: bool` on `_LazyFile`. That affects only `__annotations__`. `__init__` still assigns `self.skip_unchanged` and still validates it, and `open()` still forwards it."
+      },
+      {
+        "id": "m017-int-off-by-one",
+        "reason": "`_COMPARE_CHUNK_SIZE` is only the read size passed to `read()` on both regular files in the comparison loop. Sizes are checked first, and `read(n)` on a regular file returns exactly `min(n, remaining)` bytes. Both files are therefore read in aligned chunks, so the equal/not-equal result is the same for any positive chunk size."
+      },
+      {
+        "id": "m023-int-off-by-one",
+        "reason": "Same reasoning as m017: the chunk size only changes how many bytes each `read()` returns from two regular files of equal size. Chunk boundaries stay aligned between the two files, so the comparison result cannot change."
+      },
+      {
+        "id": "m026-delete-raise",
+        "reason": "When the check in `open_file` is skipped, the call reaches either `_LazyFile.__init__` (lazy) or `open_stream` (non-lazy). Both receive `skip_unchanged` and `atomic` unchanged and run the identical check as their first statement, before touching the filesystem or handling `'-'`. The same `ValueError` with the same message is raised before any file is created."
+      }
+    ],
+    "still_surviving": [
+      "m035-swap-bool"
+    ],
+    "instruction_changed": false
+  }
+}

@@ -182,3 +182,55 @@ def test_file_attribute_and_info_dict():
         "mode": "w",
         "encoding": None,
     }
+
+
+def test_open_stream_default_plain_write_is_unaffected(tmp_path):
+    explicit = tmp_path / "explicit.txt"
+
+    f, should_close = open_stream(
+        explicit, "w", encoding="utf-8", skip_unchanged=False
+    )
+    assert should_close is True
+
+    with f:
+        f.write("data")
+
+    assert explicit.read_text(encoding="utf-8") == "data"
+    explicit.unlink()
+
+    path = tmp_path / "out.txt"
+
+    f, should_close = open_stream(path, "w", encoding="utf-8")
+    assert should_close is True
+
+    with f:
+        f.write("data")
+
+    assert path.read_text(encoding="utf-8") == "data"
+    _no_leftovers(path)
+
+
+def test_open_stream_atomic_default_replaces_identical_content(tmp_path):
+    path = tmp_path / "out.bin"
+    path.write_bytes(b"generated\n")
+    _make_old(path)
+
+    f, should_close = open_stream(path, "wb", atomic=True, skip_unchanged=True)
+    assert should_close is True
+
+    with f:
+        f.write(b"generated\n")
+
+    assert path.read_bytes() == b"generated\n"
+    assert os.stat(path).st_mtime_ns == OLD_NS
+    _no_leftovers(path)
+
+    f, should_close = open_stream(path, "wb", atomic=True)
+    assert should_close is True
+
+    with f:
+        f.write(b"generated\n")
+
+    assert path.read_bytes() == b"generated\n"
+    assert os.stat(path).st_mtime_ns != OLD_NS
+    _no_leftovers(path)

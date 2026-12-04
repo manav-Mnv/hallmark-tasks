@@ -9,7 +9,7 @@
   ],
   "mutation_total": 13,
   "mutation_killed": 8,
-  "mutation_equivalent": 0,
+  "mutation_equivalent": 5,
   "lint_ok": true,
   "gates": {
     "files_present": true,
@@ -30,8 +30,7 @@
     "oracle_trials_clean": true
   },
   "notes": [
-    "lint: accepted by design: ['shared-verifier']",
-    "5 surviving mutant(s), see report: m000-drop-hunk src/click/core.py: drop hunk 1/10; m001-drop-hunk src/click/core.py: drop hunk 2/10; m004-drop-hunk src/click/core.py: drop hunk 5/10; m005-drop-hunk src/click/core.py: drop hunk 6/10; m006-drop-hunk src/click/core.py: drop hunk 7/10"
+    "lint: accepted by design: ['shared-verifier']"
   ],
   "log_paths": {
     "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\lint.json",

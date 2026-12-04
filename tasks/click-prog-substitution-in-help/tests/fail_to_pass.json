@@ -7,5 +7,9 @@
   "tests/test_feature_prog_substitution_in_help.py::test_no_parent_uses_command_name",
   "tests/test_feature_prog_substitution_in_help.py::test_other_percent_characters_untouched_and_never_raise",
   "tests/test_feature_prog_substitution_in_help.py::test_subcommand_uses_full_command_path",
-  "tests/test_feature_prog_substitution_in_help.py::test_substitution_after_deprecation_label"
+  "tests/test_feature_prog_substitution_in_help.py::test_substitution_after_deprecation_label",
+  "tests/test_feature_prog_substitution_in_help.py::test_group_completion_help_substitutes_prog",
+  "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_default_limit_is_45",
+  "tests/test_feature_prog_substitution_in_help.py::test_chained_group_completion_help_substitutes_prog",
+  "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_without_ctx_unchanged"
 ]

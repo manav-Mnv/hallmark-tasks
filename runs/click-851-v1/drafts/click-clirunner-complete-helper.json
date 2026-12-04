@@ -2510,6 +2510,15 @@
       "round": 1,
       "problems": [],
       "reviewed_tests": 8
+    },
+    {
+      "phase": "harden",
+      "added": [],
+      "killed": [],
+      "equivalent": [
+        "m000-drop-hunk"
+      ],
+      "still_surviving": []
     }
   ],
   "metadata": {
@@ -2530,7 +2539,28 @@
       "implement": "claude-opus-5-5",
       "repair": "claude-opus-5-5",
       "specify": "claude-opus-5-5",
-      "review": "claude-sonnet-5-5"
-    }
+      "review": "claude-sonnet-5-5",
+      "harden": "opus"
+    },
+    "hardening": {
+      "added_tests": [],
+      "killed": [],
+      "equivalent": [
+        {
+          "id": "m000-drop-hunk",
+          "reason": "The dropped hunk only removes `from .shell_completion import CompletionItem` from inside the `if t.TYPE_CHECKING:` block. That block never runs at runtime, so the module namespace is the same in both versions. `src/click/testing.py` uses `from __future__ import annotations`, so the `list[CompletionItem[t.Any]]` return annotation stays an unevaluated string. `complete()` imports `ShellComplete` locally and builds `CompletionItem` objects through `shell_completion` itself, so its runtime behaviour is unchanged. One might expect `typing.get_type_hints(CliRunner.complete)` to tell the versions apart. It cannot: it already raises `NameError` in the reference, because the `cli: Command` annotation refers to `Command`, which is also imported only under `TYPE_CHECKING`. No caller can observe a difference."
+        }
+      ],
+      "still_surviving": [],
+      "instruction_changed": false
+    },
+    "equivalent_mutants": [
+      {
+        "id": "m000-drop-hunk",
+        "reason": "The dropped hunk only removes `from .shell_completion import CompletionItem` from inside the `if t.TYPE_CHECKING:` block. That block never runs at runtime, so the module namespace is the same in both versions. `src/click/testing.py` uses `from __future__ import annotations`, so the `list[CompletionItem[t.Any]]` return annotation stays an unevaluated string. `complete()` imports `ShellComplete` locally and builds `CompletionItem` objects through `shell_completion` itself, so its runtime behaviour is unchanged. One might expect `typing.get_type_hints(CliRunner.complete)` to tell the versions apart. It cannot: it already raises `NameError` in the reference, because the `cli: Command` annotation refers to `Command`, which is also imported only under `TYPE_CHECKING`. No caller can observe a difference.",
+        "operator": "drop-hunk",
+        "fingerprint": "65b054cc54c2"
+      }
+    ]
   }
 }

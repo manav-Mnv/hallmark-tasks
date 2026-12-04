@@ -1,0 +1,157 @@
+{
+  "task_id": "click-dynamic-choice-from-context",
+  "survivor_source": "validate",
+  "survivors": [
+    {
+      "id": "m002-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/termui.py: drop hunk 3/3",
+      "fingerprint": "50b017ff3e37"
+    },
+    {
+      "id": "m003-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/types.py: drop hunk 1/7",
+      "fingerprint": "502aee8ac111"
+    },
+    {
+      "id": "m004-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/types.py: drop hunk 2/7",
+      "fingerprint": "6c16d827c189"
+    },
+    {
+      "id": "m007-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/types.py: drop hunk 5/7",
+      "fingerprint": "5fb9c6da5932"
+    }
+  ],
+  "carried_equivalent": [],
+  "model": {
+    "verdicts": {
+      "m002-drop-hunk": {
+        "id": "m002-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "The dropped hunk only edits the docstring of click.termui.prompt (the show_choices description and a versionchanged note). The import of get_current_context and the _build_prompt change both stay, so prompt text and the context passed to the callable are identical. Only prompt.__doc__ differs, and that is not behaviour the statement specifies."
+      },
+      "m003-drop-hunk": {
+        "id": "m003-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "The dropped hunk only changes the annotation of the `choices` key in ChoiceInfoDict, in both the TYPE_CHECKING branch and the runtime branch. A TypedDict is a plain dict at runtime and does not validate values, so to_info_dict() still returns a dict with \"choices\": None for a dynamic Choice. The annotation is never read when building, comparing or returning that dict, so only static type checking can see the difference."
+      },
+      "m004-drop-hunk": {
+        "id": "m004-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "The dropped hunk only adds text to the Choice class docstring (the callable description, the :param choices: entry and the versionchanged note). No code reads Choice.__doc__ to decide conversion, the metavar, completion, prompts or info dicts, so only the docstring differs."
+      },
+      "m007-drop-hunk": {
+        "id": "m007-drop-hunk",
+        "verdict": "gap",
+        "tests": [
+          "test_dynamic_metavar_without_show_choices_matches_static",
+          "test_dynamic_metavar_without_show_choices_receives_context"
+        ],
+        "needs_instruction": false
+      }
+    },
+    "problems": [],
+    "skipped_code": [],
+    "addition": ""
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "candidates": [
+        "test_dynamic_metavar_without_show_choices_matches_static",
+        "test_dynamic_metavar_without_show_choices_receives_context"
+      ],
+      "alignment_failures": {},
+      "review_verdict": "pass",
+      "verification": {
+        "nodes": {
+          "test_dynamic_metavar_without_show_choices_matches_static": [
+            "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_matches_static"
+          ],
+          "test_dynamic_metavar_without_show_choices_receives_context": [
+            "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_receives_context"
+          ]
+        },
+        "failures": {},
+        "kills": {
+          "test_dynamic_metavar_without_show_choices_matches_static": [
+            "m007-drop-hunk"
+          ],
+          "test_dynamic_metavar_without_show_choices_receives_context": [
+            "m007-drop-hunk"
+          ]
+        },
+        "regressions": [],
+        "mutant_errors": {},
+        "mutant_status": {
+          "m002-drop-hunk": "ran",
+          "m003-drop-hunk": "ran",
+          "m004-drop-hunk": "ran",
+          "m007-drop-hunk": "ran"
+        }
+      }
+    }
+  ],
+  "instruction_addition": {
+    "text": "",
+    "accepted": false,
+    "problems": []
+  },
+  "accepted_tests": {
+    "test_dynamic_metavar_without_show_choices_matches_static": {
+      "nodes": [
+        "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_matches_static"
+      ],
+      "kills": [
+        "m007-drop-hunk"
+      ],
+      "targets": [
+        "m007-drop-hunk"
+      ]
+    },
+    "test_dynamic_metavar_without_show_choices_receives_context": {
+      "nodes": [
+        "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_receives_context"
+      ],
+      "kills": [
+        "m007-drop-hunk"
+      ],
+      "targets": [
+        "m007-drop-hunk"
+      ]
+    }
+  },
+  "rejected_tests": {},
+  "rejected_equivalent": {},
+  "mutant_errors": [],
+  "result": {
+    "added_tests": [
+      "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_matches_static",
+      "tests/test_feature_dynamic_choice_from_context.py::test_dynamic_metavar_without_show_choices_receives_context"
+    ],
+    "killed": [
+      "m007-drop-hunk"
+    ],
+    "equivalent": [
+      {
+        "id": "m002-drop-hunk",
+        "reason": "The dropped hunk only edits the docstring of click.termui.prompt (the show_choices description and a versionchanged note). The import of get_current_context and the _build_prompt change both stay, so prompt text and the context passed to the callable are identical. Only prompt.__doc__ differs, and that is not behaviour the statement specifies."
+      },
+      {
+        "id": "m003-drop-hunk",
+        "reason": "The dropped hunk only changes the annotation of the `choices` key in ChoiceInfoDict, in both the TYPE_CHECKING branch and the runtime branch. A TypedDict is a plain dict at runtime and does not validate values, so to_info_dict() still returns a dict with \"choices\": None for a dynamic Choice. The annotation is never read when building, comparing or returning that dict, so only static type checking can see the difference."
+      },
+      {
+        "id": "m004-drop-hunk",
+        "reason": "The dropped hunk only adds text to the Choice class docstring (the callable description, the :param choices: entry and the versionchanged note). No code reads Choice.__doc__ to decide conversion, the metavar, completion, prompts or info dicts, so only the docstring differs."
+      }
+    ],
+    "still_surviving": [],
+    "instruction_changed": false
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "task_id": "click-prog-substitution-in-help",
+  "survivor_source": "validate",
+  "survivors": [
+    {
+      "id": "m003-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 4/9",
+      "fingerprint": "297fccbc2972"
+    },
+    {
+      "id": "m006-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 7/9",
+      "fingerprint": "8c28ca69ad49"
+    },
+    {
+      "id": "m008-drop-hunk",
+      "operator": "drop-hunk",
+      "description": "src/click/core.py: drop hunk 9/9",
+      "fingerprint": "502afb42dc5f"
+    },
+    {
+      "id": "m009-int-off-by-one",
+      "operator": "int-off-by-one",
+      "description": "src/click/core.py line 1266: 45 -> 46",
+      "fingerprint": "ba996c0e1c82"
+    },
+    {
+      "id": "m010-swap-logic",
+      "operator": "swap-logic",
+      "description": "src/click/core.py line 1280: and -> or",
+      "fingerprint": "0b9e187d77ed"
+    }
+  ],
+  "carried_equivalent": [],
+  "model": {
+    "verdicts": {
+      "m003-drop-hunk": {
+        "id": "m003-drop-hunk",
+        "verdict": "equivalent",
+        "reason": "Hunk 4/9 only replaces the docstring of Command.format_help_text. The substitution itself, `text = _substitute_prog(text, ctx)`, is hunk 5/9, and the mutant still applies it. Help rendering, short help, epilog and completion all run the same code, so the only difference is the method's __doc__ string, which no help output or API result reads."
+      },
+      "m006-drop-hunk": {
+        "id": "m006-drop-hunk",
+        "verdict": "gap",
+        "tests": [
+          "test_chained_group_completion_help_substitutes_prog"
+        ],
+        "needs_instruction": false
+      },
+      "m008-drop-hunk": {
+        "id": "m008-drop-hunk",
+        "verdict": "gap",
+        "tests": [
+          "test_group_completion_help_substitutes_prog"
+        ],
+        "needs_instruction": false
+      },
+      "m009-int-off-by-one": {
+        "id": "m009-int-off-by-one",
+        "verdict": "gap",
+        "tests": [
+          "test_get_short_help_str_default_limit_is_45"
+        ],
+        "needs_instruction": false
+      },
+      "m010-swap-logic": {
+        "id": "m010-swap-logic",
+        "verdict": "gap",
+        "tests": [
+          "test_get_short_help_str_without_ctx_unchanged"
+        ],
+        "needs_instruction": false
+      }
+    },
+    "problems": [],
+    "skipped_code": [],
+    "addition": ""
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "candidates": [
+        "test_group_completion_help_substitutes_prog",
+        "test_chained_group_completion_help_substitutes_prog",
+        "test_get_short_help_str_default_limit_is_45",
+        "test_get_short_help_str_without_ctx_unchanged"
+      ],
+      "alignment_failures": {
+        "test_chained_group_completion_help_substitutes_prog": "The statement must quote this user-visible text verbatim: `Run mytool second next.`"
+      },
+      "review_verdict": "pass",
+      "verification": {
+        "nodes": {
+          "test_group_completion_help_substitutes_prog": [
+            "tests/test_feature_prog_substitution_in_help.py::test_group_completion_help_substitutes_prog"
+          ],
+          "test_get_short_help_str_default_limit_is_45": [
+            "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_default_limit_is_45"
+          ],
+          "test_get_short_help_str_without_ctx_unchanged": [
+            "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_without_ctx_unchanged"
+          ]
+        },
+        "failures": {
+          "test_get_short_help_str_without_ctx_unchanged": "passes on the unmodified codebase, so it does not test the feature"
+        },
+        "kills": {
+          "test_group_completion_help_substitutes_prog": [
+            "m008-drop-hunk"
+          ],
+          "test_get_short_help_str_default_limit_is_45": [
+            "m009-int-off-by-one",
+            "m010-swap-logic"
+          ],
+          "test_get_short_help_str_without_ctx_unchanged": [
+            "m010-swap-logic"
+          ]
+        },
+        "regressions": [],
+        "mutant_errors": {},
+        "mutant_status": {
+          "m003-drop-hunk": "ran",
+          "m006-drop-hunk": "ran",
+          "m008-drop-hunk": "ran",
+          "m009-int-off-by-one": "ran",
+          "m010-swap-logic": "ran"
+        }
+      }
+    },
+    {
+      "round": 2,
+      "candidates": [
+        "test_group_completion_help_substitutes_prog",
+        "test_get_short_help_str_default_limit_is_45",
+        "test_chained_group_completion_help_substitutes_prog",
+        "test_get_short_help_str_without_ctx_unchanged"
+      ],
+      "alignment_failures": {},
+      "review_verdict": "pass",
+      "verification": {
+        "nodes": {
+          "test_group_completion_help_substitutes_prog": [
+            "tests/test_feature_prog_substitution_in_help.py::test_group_completion_help_substitutes_prog"
+          ],
+          "test_get_short_help_str_default_limit_is_45": [
+            "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_default_limit_is_45"
+          ],
+          "test_chained_group_completion_help_substitutes_prog": [
+            "tests/test_feature_prog_substitution_in_help.py::test_chained_group_completion_help_substitutes_prog"
+          ],
+          "test_get_short_help_str_without_ctx_unchanged": [
+            "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_without_ctx_unchanged"
+          ]
+        },
+        "failures": {},
+        "kills": {
+          "test_group_completion_help_substitutes_prog": [
+            "m008-drop-hunk"
+          ],
+          "test_get_short_help_str_default_limit_is_45": [
+            "m009-int-off-by-one",
+            "m010-swap-logic"
+          ],
+          "test_chained_group_completion_help_substitutes_prog": [
+            "m006-drop-hunk"
+          ],
+          "test_get_short_help_str_without_ctx_unchanged": [
+            "m010-swap-logic"
+          ]
+        },
+        "regressions": [],
+        "mutant_errors": {},
+        "mutant_status": {
+          "m003-drop-hunk": "ran",
+          "m006-drop-hunk": "ran",
+          "m008-drop-hunk": "ran",
+          "m009-int-off-by-one": "ran",
+          "m010-swap-logic": "ran"
+        }
+      }
+    }
+  ],
+  "instruction_addition": {
+    "text": "",
+    "accepted": false,
+    "problems": []
+  },
+  "accepted_tests": {
+    "test_group_completion_help_substitutes_prog": {
+      "nodes": [
+        "tests/test_feature_prog_substitution_in_help.py::test_group_completion_help_substitutes_prog"
+      ],
+      "kills": [
+        "m008-drop-hunk"
+      ],
+      "targets": [
+        "m008-drop-hunk"
+      ]
+    },
+    "test_get_short_help_str_default_limit_is_45": {
+      "nodes": [
+        "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_default_limit_is_45"
+      ],
+      "kills": [
+        "m009-int-off-by-one",
+        "m010-swap-logic"
+      ],
+      "targets": [
+        "m009-int-off-by-one"
+      ]
+    },
+    "test_chained_group_completion_help_substitutes_prog": {
+      "nodes": [
+        "tests/test_feature_prog_substitution_in_help.py::test_chained_group_completion_help_substitutes_prog"
+      ],
+      "kills": [
+        "m006-drop-hunk"
+      ],
+      "targets": [
+        "m006-drop-hunk"
+      ]
+    },
+    "test_get_short_help_str_without_ctx_unchanged": {
+      "nodes": [
+        "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_without_ctx_unchanged"
+      ],
+      "kills": [
+        "m010-swap-logic"
+      ],
+      "targets": [
+        "m010-swap-logic"
+      ]
+    }
+  },
+  "rejected_tests": {},
+  "rejected_equivalent": {},
+  "mutant_errors": [],
+  "result": {
+    "added_tests": [
+      "tests/test_feature_prog_substitution_in_help.py::test_group_completion_help_substitutes_prog",
+      "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_default_limit_is_45",
+      "tests/test_feature_prog_substitution_in_help.py::test_chained_group_completion_help_substitutes_prog",
+      "tests/test_feature_prog_substitution_in_help.py::test_get_short_help_str_without_ctx_unchanged"
+    ],
+    "killed": [
+      "m006-drop-hunk",
+      "m008-drop-hunk",
+      "m009-int-off-by-one",
+      "m010-swap-logic"
+    ],
+    "equivalent": [
+      {
+        "id": "m003-drop-hunk",
+        "reason": "Hunk 4/9 only replaces the docstring of Command.format_help_text. The substitution itself, `text = _substitute_prog(text, ctx)`, is hunk 5/9, and the mutant still applies it. Help rendering, short help, epilog and completion all run the same code, so the only difference is the method's __doc__ string, which no help output or API result reads."
+      }
+    ],
+    "still_surviving": [],
+    "instruction_changed": false
+  }
+}
