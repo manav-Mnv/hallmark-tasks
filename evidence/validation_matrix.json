@@ -1,7 +1,18 @@
 {
-  "generated_at": "2026-12-04T16:29:54+0530",
+  "generated_at": "2026-12-04T22:13:36+0530",
   "n_tasks": 5,
   "n_passed": 5,
+  "totals": {
+    "mutation_killed": 55,
+    "mutation_total": 79,
+    "mutation_equivalent": 0,
+    "mutation_raw_score": 0.6962025316455697,
+    "mutation_adjusted_score": 0.6962025316455697,
+    "n_mutation_score_ok": 0,
+    "n_equivalent_needs_review": 0,
+    "oracle_runs": 15,
+    "oracle_runs_at_1": 15
+  },
   "tasks": [
     {
       "task_id": "click-atomic-file-skip-unchanged",
@@ -14,6 +25,7 @@
       ],
       "mutation_total": 40,
       "mutation_killed": 31,
+      "mutation_equivalent": 0,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -35,7 +47,7 @@
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
-        "surviving mutants: src/click/types.py: drop hunk 1/6; src/click/types.py: drop hunk 2/6; src/click/types.py: drop hunk 3/6; src/click/utils.py: drop hunk 1/5; src/click/_compat.py line 465: 64 -> 65; src/click/_compat.py line 381: False -> True; src/click/_compat.py line 465: 1024 -> 1025; src/click/utils.py lines 438-438: raise ValueError(\"'skip_unchanged' requires 'atomic=True'.\") -> pass"
+        "9 surviving mutant(s), see report: m003-drop-hunk src/click/types.py: drop hunk 1/6; m004-drop-hunk src/click/types.py: drop hunk 2/6; m005-drop-hunk src/click/types.py: drop hunk 3/6; m009-drop-hunk src/click/utils.py: drop hunk 1/5; m017-int-off-by-one src/click/_compat.py line 465: 64 -> 65"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\lint.json",
@@ -49,6 +61,7 @@
       },
       "passed": true,
       "mutation_score": 0.775,
+      "mutation_adjusted_score": 0.775,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 14,
@@ -79,20 +92,93 @@
           "killed": 5
         }
       },
+      "mutation_verdicts": [
+        {
+          "id": "m003-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/types.py: drop hunk 1/6",
+          "fingerprint": "00cc9680e193",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m004-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/types.py: drop hunk 2/6",
+          "fingerprint": "3c9e024c37a9",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m005-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/types.py: drop hunk 3/6",
+          "fingerprint": "13998b5ec364",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m009-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/utils.py: drop hunk 1/5",
+          "fingerprint": "56ca37dc688e",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m017-int-off-by-one",
+          "operator": "int-off-by-one",
+          "description": "src/click/_compat.py line 465: 64 -> 65",
+          "fingerprint": "2d2030ec0d66",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m018-swap-bool",
+          "operator": "swap-bool",
+          "description": "src/click/_compat.py line 381: False -> True",
+          "fingerprint": "b3018b6be96e",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m023-int-off-by-one",
+          "operator": "int-off-by-one",
+          "description": "src/click/_compat.py line 465: 1024 -> 1025",
+          "fingerprint": "cf82367c2076",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m026-delete-raise",
+          "operator": "delete-raise",
+          "description": "src/click/utils.py lines 438-438: raise ValueError(\"'skip_unchanged' requires 'atomic=True'.\") -> pass",
+          "fingerprint": "f8f09ae05482",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m035-swap-bool",
+          "operator": "swap-bool",
+          "description": "src/click/_compat.py line 497: False -> True",
+          "fingerprint": "9849bbe1483d",
+          "verdict": "surviving"
+        }
+      ],
+      "mutation_claim_issues": [],
+      "quality": {
+        "mutation_score_ok": false,
+        "mutation_raw_score": 0.775,
+        "mutation_adjusted_score": 0.775,
+        "mutation_threshold": 0.8,
+        "equivalent_needs_review": []
+      },
       "timings_sec": {
-        "lint": 25.5,
-        "fastpath_reference": 8.6,
-        "fastpath_f2p_individual": 26.0,
-        "harbor_nop": 125.0,
-        "harbor_oracle": 76.7,
-        "mutation": 143.5
+        "lint": 25.7,
+        "fastpath_reference": 11.9,
+        "fastpath_f2p_individual": 28.8,
+        "harbor_nop": 118.6,
+        "harbor_oracle": 71.1,
+        "mutation": 134.4
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 125.0,
+          "seconds": 118.6,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -101,7 +187,7 @@
             1.0,
             1.0
           ],
-          "seconds": 76.7,
+          "seconds": 71.1,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -117,6 +203,7 @@
       ],
       "mutation_total": 2,
       "mutation_killed": 1,
+      "mutation_equivalent": 0,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -138,7 +225,7 @@
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
-        "surviving mutants: src/click/testing.py: drop hunk 1/2"
+        "1 surviving mutant(s), see report: m000-drop-hunk src/click/testing.py: drop hunk 1/2"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\lint.json",
@@ -152,26 +239,44 @@
       },
       "passed": true,
       "mutation_score": 0.5,
+      "mutation_adjusted_score": 0.5,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 2,
           "killed": 1
         }
       },
+      "mutation_verdicts": [
+        {
+          "id": "m000-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/testing.py: drop hunk 1/2",
+          "fingerprint": "65b054cc54c2",
+          "verdict": "surviving"
+        }
+      ],
+      "mutation_claim_issues": [],
+      "quality": {
+        "mutation_score_ok": false,
+        "mutation_raw_score": 0.5,
+        "mutation_adjusted_score": 0.5,
+        "mutation_threshold": 0.8,
+        "equivalent_needs_review": []
+      },
       "timings_sec": {
-        "lint": 7.6,
-        "fastpath_reference": 10.8,
-        "fastpath_f2p_individual": 15.2,
-        "harbor_nop": 68.1,
-        "harbor_oracle": 72.0,
-        "mutation": 13.1
+        "lint": 5.9,
+        "fastpath_reference": 9.5,
+        "fastpath_f2p_individual": 13.8,
+        "harbor_nop": 54.3,
+        "harbor_oracle": 64.2,
+        "mutation": 10.1
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 68.1,
+          "seconds": 54.3,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -180,7 +285,7 @@
             1.0,
             1.0
           ],
-          "seconds": 72.0,
+          "seconds": 64.2,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -196,6 +301,7 @@
       ],
       "mutation_total": 13,
       "mutation_killed": 8,
+      "mutation_equivalent": 0,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -217,7 +323,7 @@
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
-        "surviving mutants: src/click/core.py: drop hunk 1/10; src/click/core.py: drop hunk 2/10; src/click/core.py: drop hunk 5/10; src/click/core.py: drop hunk 6/10; src/click/core.py: drop hunk 7/10"
+        "5 surviving mutant(s), see report: m000-drop-hunk src/click/core.py: drop hunk 1/10; m001-drop-hunk src/click/core.py: drop hunk 2/10; m004-drop-hunk src/click/core.py: drop hunk 5/10; m005-drop-hunk src/click/core.py: drop hunk 6/10; m006-drop-hunk src/click/core.py: drop hunk 7/10"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\lint.json",
@@ -231,6 +337,7 @@
       },
       "passed": true,
       "mutation_score": 0.6153846153846154,
+      "mutation_adjusted_score": 0.6153846153846154,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 10,
@@ -241,20 +348,65 @@
           "killed": 3
         }
       },
+      "mutation_verdicts": [
+        {
+          "id": "m000-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 1/10",
+          "fingerprint": "daadac0567f4",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m001-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 2/10",
+          "fingerprint": "a4b1601614bc",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m004-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 5/10",
+          "fingerprint": "4a6e1d7c25bb",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m005-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 6/10",
+          "fingerprint": "e585f7e36378",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m006-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 7/10",
+          "fingerprint": "9a5dae7e52e0",
+          "verdict": "surviving"
+        }
+      ],
+      "mutation_claim_issues": [],
+      "quality": {
+        "mutation_score_ok": false,
+        "mutation_raw_score": 0.6153846153846154,
+        "mutation_adjusted_score": 0.6153846153846154,
+        "mutation_threshold": 0.8,
+        "equivalent_needs_review": []
+      },
       "timings_sec": {
-        "lint": 7.5,
-        "fastpath_reference": 12.3,
-        "fastpath_f2p_individual": 30.9,
-        "harbor_nop": 69.3,
-        "harbor_oracle": 76.4,
-        "mutation": 127.7
+        "lint": 4.2,
+        "fastpath_reference": 8.8,
+        "fastpath_f2p_individual": 23.1,
+        "harbor_nop": 48.0,
+        "harbor_oracle": 60.4,
+        "mutation": 103.9
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 69.3,
+          "seconds": 48.0,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -263,7 +415,7 @@
             1.0,
             1.0
           ],
-          "seconds": 76.4,
+          "seconds": 60.4,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -279,6 +431,7 @@
       ],
       "mutation_total": 13,
       "mutation_killed": 9,
+      "mutation_equivalent": 0,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -300,7 +453,7 @@
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
-        "surviving mutants: src/click/termui.py: drop hunk 3/3; src/click/types.py: drop hunk 1/7; src/click/types.py: drop hunk 2/7; src/click/types.py: drop hunk 5/7"
+        "4 surviving mutant(s), see report: m002-drop-hunk src/click/termui.py: drop hunk 3/3; m003-drop-hunk src/click/types.py: drop hunk 1/7; m004-drop-hunk src/click/types.py: drop hunk 2/7; m007-drop-hunk src/click/types.py: drop hunk 5/7"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\lint.json",
@@ -314,6 +467,7 @@
       },
       "passed": true,
       "mutation_score": 0.6923076923076923,
+      "mutation_adjusted_score": 0.6923076923076923,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 10,
@@ -328,20 +482,58 @@
           "killed": 1
         }
       },
+      "mutation_verdicts": [
+        {
+          "id": "m002-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/termui.py: drop hunk 3/3",
+          "fingerprint": "50b017ff3e37",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m003-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/types.py: drop hunk 1/7",
+          "fingerprint": "502aee8ac111",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m004-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/types.py: drop hunk 2/7",
+          "fingerprint": "6c16d827c189",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m007-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/types.py: drop hunk 5/7",
+          "fingerprint": "5fb9c6da5932",
+          "verdict": "surviving"
+        }
+      ],
+      "mutation_claim_issues": [],
+      "quality": {
+        "mutation_score_ok": false,
+        "mutation_raw_score": 0.6923076923076923,
+        "mutation_adjusted_score": 0.6923076923076923,
+        "mutation_threshold": 0.8,
+        "equivalent_needs_review": []
+      },
       "timings_sec": {
-        "lint": 7.5,
-        "fastpath_reference": 12.0,
-        "fastpath_f2p_individual": 17.9,
-        "harbor_nop": 70.9,
-        "harbor_oracle": 84.8,
-        "mutation": 918.0
+        "lint": 6.0,
+        "fastpath_reference": 9.5,
+        "fastpath_f2p_individual": 15.9,
+        "harbor_nop": 55.4,
+        "harbor_oracle": 63.8,
+        "mutation": 915.6
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 70.9,
+          "seconds": 55.4,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -350,7 +542,7 @@
             1.0,
             1.0
           ],
-          "seconds": 84.8,
+          "seconds": 63.8,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name oracle --no-delete -y"
         }
       }
@@ -366,6 +558,7 @@
       ],
       "mutation_total": 11,
       "mutation_killed": 6,
+      "mutation_equivalent": 0,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -387,7 +580,7 @@
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
-        "surviving mutants: src/click/core.py: drop hunk 4/9; src/click/core.py: drop hunk 7/9; src/click/core.py: drop hunk 9/9; src/click/core.py line 1266: 45 -> 46; src/click/core.py line 1280: and -> or"
+        "5 surviving mutant(s), see report: m003-drop-hunk src/click/core.py: drop hunk 4/9; m006-drop-hunk src/click/core.py: drop hunk 7/9; m008-drop-hunk src/click/core.py: drop hunk 9/9; m009-int-off-by-one src/click/core.py line 1266: 45 -> 46; m010-swap-logic src/click/core.py line 1280: and -> or"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\lint.json",
@@ -401,6 +594,7 @@
       },
       "passed": true,
       "mutation_score": 0.5454545454545454,
+      "mutation_adjusted_score": 0.5454545454545454,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 9,
@@ -415,20 +609,65 @@
           "killed": 0
         }
       },
+      "mutation_verdicts": [
+        {
+          "id": "m003-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 4/9",
+          "fingerprint": "297fccbc2972",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m006-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 7/9",
+          "fingerprint": "8c28ca69ad49",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m008-drop-hunk",
+          "operator": "drop-hunk",
+          "description": "src/click/core.py: drop hunk 9/9",
+          "fingerprint": "502afb42dc5f",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m009-int-off-by-one",
+          "operator": "int-off-by-one",
+          "description": "src/click/core.py line 1266: 45 -> 46",
+          "fingerprint": "ba996c0e1c82",
+          "verdict": "surviving"
+        },
+        {
+          "id": "m010-swap-logic",
+          "operator": "swap-logic",
+          "description": "src/click/core.py line 1280: and -> or",
+          "fingerprint": "0b9e187d77ed",
+          "verdict": "surviving"
+        }
+      ],
+      "mutation_claim_issues": [],
+      "quality": {
+        "mutation_score_ok": false,
+        "mutation_raw_score": 0.5454545454545454,
+        "mutation_adjusted_score": 0.5454545454545454,
+        "mutation_threshold": 0.8,
+        "equivalent_needs_review": []
+      },
       "timings_sec": {
-        "lint": 8.8,
-        "fastpath_reference": 12.0,
-        "fastpath_f2p_individual": 15.4,
-        "harbor_nop": 64.3,
-        "harbor_oracle": 55.5,
-        "mutation": 41.8
+        "lint": 4.6,
+        "fastpath_reference": 10.0,
+        "fastpath_f2p_individual": 13.8,
+        "harbor_nop": 53.6,
+        "harbor_oracle": 58.3,
+        "mutation": 34.3
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 64.3,
+          "seconds": 53.6,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -437,7 +676,7 @@
             1.0,
             1.0
           ],
-          "seconds": 55.5,
+          "seconds": 58.3,
           "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name oracle --no-delete -y"
         }
       }

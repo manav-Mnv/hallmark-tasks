@@ -27,10 +27,15 @@ from __future__ import annotations
 
 import ast
 import difflib
+import hashlib
 import io
 import re
 import tokenize
 from dataclasses import dataclass, field
+
+# Bump when operators or their order change: mutant ids are only comparable
+# between runs with the same MUTATOR_VERSION and the same reference patch.
+MUTATOR_VERSION = "2"
 
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
@@ -57,10 +62,20 @@ class FilePatch:
 
 @dataclass
 class Mutant:
-    mutant_id: str
+    mutant_id: str      # "m007-flip-compare"; stable for a fixed reference patch
     operator: str
     description: str
     patch: str
+
+    @property
+    def short_id(self) -> str:
+        """"m007" - the form reviewers use in equivalence claims."""
+        return self.mutant_id.split("-", 1)[0]
+
+    @property
+    def fingerprint(self) -> str:
+        """sha256[:12] of the mutant patch; detects stale equivalence claims."""
+        return hashlib.sha256(self.patch.encode("utf-8")).hexdigest()[:12]
 
 
 class PatchParseError(ValueError):
@@ -210,6 +225,9 @@ def build_patch(base_files: dict[str, str | None], new_files: dict[str, str | No
 
 # ---------------------------------------------------------------- operators
 
+_FSTRING_START = {getattr(tokenize, n) for n in ("FSTRING_START", "TSTRING_START") if hasattr(tokenize, n)}
+_FSTRING_END = {getattr(tokenize, n) for n in ("FSTRING_END", "TSTRING_END") if hasattr(tokenize, n)}
+
 _COMPARE_FLIPS = {"==": "!=", "!=": "==", "<": ">=", ">": "<=", "<=": ">", ">=": "<"}
 _NAME_SWAPS = {"True": ("False", "swap-bool"), "False": ("True", "swap-bool"),
                "and": ("or", "swap-logic"), "or": ("and", "swap-logic")}
@@ -231,7 +249,16 @@ def _token_mutations(src: str, added: set[int]) -> list[tuple[str, str, str]]:
         tokens = list(tokenize.generate_tokens(io.StringIO(src).readline))
     except (tokenize.TokenError, IndentationError, SyntaxError):
         return out
+    depth = 0  # inside an f-string / t-string (3.12+ tokenizes their insides)
     for tok in tokens:
+        if tok.type in _FSTRING_START:
+            depth += 1
+            continue
+        if tok.type in _FSTRING_END:
+            depth -= 1
+            continue
+        if depth:
+            continue  # behave like Python 3.11: an f-string is one opaque token
         line_no = tok.start[0]
         if line_no not in added or tok.start[0] != tok.end[0]:
             continue
@@ -338,18 +365,22 @@ def generate_mutants(
             if q:
                 candidates.append(q.pop(0))
 
+    # Ids are the candidate's position in this deterministic list, assigned
+    # BEFORE filtering (compile check, de-duplication, cap). So a mutant's id
+    # never depends on which other candidates were dropped, the interpreter
+    # version used for the compile check, or max_mutants. Gaps are expected.
     mutants: list[Mutant] = []
     seen: set[str] = {ref_patch}
-    for op, desc, new in candidates:
+    for index, (op, desc, new) in enumerate(candidates):
+        if len(mutants) >= max_mutants:
+            break
         if not all(_compiles(p, t) for p, t in new.items()):
             continue
         mpatch = build_patch(base_files, new)
         if not mpatch.strip() or mpatch in seen:  # empty == nop, covered elsewhere
             continue
         seen.add(mpatch)
-        mutants.append(Mutant(f"m{len(mutants):03d}-{op}", op, desc, mpatch))
-        if len(mutants) >= max_mutants:
-            break
+        mutants.append(Mutant(f"m{index:03d}-{op}", op, desc, mpatch))
     return mutants
 
 

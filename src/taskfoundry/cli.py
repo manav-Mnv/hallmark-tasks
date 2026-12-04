@@ -8,6 +8,10 @@
     taskfoundry package   --run-id click-demo --out tasks/
     taskfoundry validate  --run-id click-demo --out tasks/
     taskfoundry report    --run-id click-demo --out tasks/
+    taskfoundry harden    --run-id click-demo [--only TASK_ID ...]   # then re-package + re-validate
+
+``run`` does ideate -> implement -> specify -> package -> validate -> harden ->
+package -> validate -> report; ``--no-harden`` skips the hardening pass.
 
 Every stage reads/writes ``runs/<run_id>/`` so it can be re-run or resumed.
 Re-using ``--run-id`` reloads that run's settings; flags given explicitly
@@ -26,12 +30,15 @@ from typing import Any
 from taskfoundry.config import STAGES, RunConfig, load_profile, new_run_id
 from taskfoundry.llm import BACKENDS
 from taskfoundry.models import ValidationResult, dump, load_draft
-from taskfoundry.stages import ideate, implement, ingest, specify
+from taskfoundry.stages import harden, ideate, implement, ingest, specify
 from taskfoundry.stages.common import Context, stage, write_json
 
 log = logging.getLogger("taskfoundry")
 
-COMMANDS = ("ingest", "ideate", "implement", "specify", "package", "validate", "report", "run")
+COMMANDS = ("ingest", "ideate", "implement", "specify", "package", "validate", "harden",
+            "report", "run")
+#: model for the harden stage when no --stage-model harden=... is given, per backend
+HARDEN_MODELS = {"claude-code": "opus", "anthropic": "claude-opus-5-5"}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -54,6 +61,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--only", nargs="+", metavar="IDEA_ID", help="restrict to these ideas")
     p.add_argument("--no-gh", action="store_true", help="skip GitHub issue/PR novelty search")
     p.add_argument("--no-mutation", action="store_true", help="validate without mutation check")
+    p.add_argument("--harden", action=argparse.BooleanOptionalAction, default=True,
+                   help="run: add tests that kill surviving mutants, then re-package and "
+                        "re-validate (default on)")
     p.add_argument("--out", help="task package output directory (default tasks/)")
     p.add_argument("-v", "--verbose", action="store_true")
     return p
@@ -92,20 +102,26 @@ def make_config(args: argparse.Namespace) -> RunConfig:
 
 
 # --------------------------------------------------------------------------- Sentinel hand-off
-def package(ctx: Context) -> list[Path]:
+def _selected(ctx: Context, only: list[str] | None) -> list[Path]:
+    paths = sorted(ctx.config.drafts_dir.glob("*.json"))
+    return [p for p in paths if not only or p.stem in only]
+
+
+def package(ctx: Context, only: list[str] | None = None) -> list[Path]:
     from taskfoundry.packaging import write_task  # Sentinel's module, imported lazily
 
     out = ctx.config.root_path / ctx.config.out_dir
     written = []
     with stage(ctx, "package"):
-        for path in sorted(ctx.config.drafts_dir.glob("*.json")):
+        for path in _selected(ctx, only):
             task_dir = write_task(load_draft(path), ctx.profile, out)
             log.info("  packaged %s", task_dir)
             written.append(task_dir)
     return written
 
 
-def validate(ctx: Context, mutation: bool) -> list[ValidationResult]:
+def validate(ctx: Context, mutation: bool, only: list[str] | None = None
+             ) -> list[ValidationResult]:
     from taskfoundry.validation import (
         validate_task,  # Sentinel's module, imported lazily
     )
@@ -113,7 +129,7 @@ def validate(ctx: Context, mutation: bool) -> list[ValidationResult]:
     out = ctx.config.root_path / ctx.config.out_dir
     results = []
     with stage(ctx, "validate"):
-        for path in sorted(ctx.config.drafts_dir.glob("*.json")):
+        for path in _selected(ctx, only):
             task_dir = out / path.stem
             result = validate_task(task_dir, ctx.profile, ctx.config.work_dir / "validate",
                                    mutation=mutation)
@@ -127,6 +143,43 @@ def validate(ctx: Context, mutation: bool) -> list[ValidationResult]:
     return results
 
 
+def llm_usage(run_log: Path) -> dict:
+    """Model usage over the whole run, summed from every ``llm_call`` in the run log.
+
+    Each command invocation (ideate, implement, harden, ...) appends to the same
+    log, so this stays correct however the run was split into commands. Cache
+    hits carry the recorded call's tokens and cost but spent nothing, so they
+    are counted separately and excluded from the totals.
+    """
+    totals = {"calls": 0, "cached_calls": 0, "input_tokens": 0, "output_tokens": 0,
+              "cost_usd": 0.0, "by_stage": {}}
+    if not run_log.is_file():
+        return totals
+    for line in run_log.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("event") != "llm_call":
+            continue
+        if event.get("cached"):
+            totals["cached_calls"] += 1
+            continue
+        stage = totals["by_stage"].setdefault(event.get("stage", "?"),
+                                              {"calls": 0, "cost_usd": 0.0})
+        totals["calls"] += 1
+        stage["calls"] += 1
+        totals["input_tokens"] += int(event.get("input_tokens") or 0)
+        totals["output_tokens"] += int(event.get("output_tokens") or 0)
+        cost = float(event.get("cost_usd") or 0.0)
+        totals["cost_usd"] += cost
+        stage["cost_usd"] += cost
+    totals["cost_usd"] = round(totals["cost_usd"], 4)
+    for stage in totals["by_stage"].values():
+        stage["cost_usd"] = round(stage["cost_usd"], 4)
+    return totals
+
+
 def report(ctx: Context) -> None:
     from taskfoundry.validation.report import (  # Sentinel's module
         load_results,
@@ -134,12 +187,18 @@ def report(ctx: Context) -> None:
     )
 
     write_json(ctx.run_dir / "generation_summary.json", {
-        "run_id": ctx.config.run_id, "llm": ctx.runlog.totals,
+        "run_id": ctx.config.run_id, "llm": llm_usage(ctx.run_dir / "run_log.jsonl"),
         "drafts": sorted(p.stem for p in ctx.config.drafts_dir.glob("*.json")),
     })
     results = load_results(sorted((ctx.run_dir / "validation").glob("*.json")))
     json_path, md_path = write_report(results, ctx.config.root_path / "evidence")
     log.info("  wrote %s and %s", json_path, md_path)
+
+
+def load_validation(path: Path) -> ValidationResult:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return ValidationResult(**{k: v for k, v in raw.items()
+                               if k in ValidationResult.__dataclass_fields__})
 
 
 # --------------------------------------------------------------------------- main
@@ -148,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     config = make_config(args)
+    if (args.command == "harden" or (args.command == "run" and args.harden))             and "harden" not in config.stage_models and config.backend in HARDEN_MODELS:
+        # persisted, so a replay of this run asks for the same model (same cache keys)
+        config.stage_models["harden"] = HARDEN_MODELS[config.backend]
     config.save()
     ctx = Context.create(config, load_profile(config.repo, config.root_path))
     log.info("run %s  repo=%s@%s  backend=%s  model=%s", config.run_id, ctx.profile.name,
@@ -172,14 +234,26 @@ def main(argv: list[str] | None = None) -> int:
                 log.error("no task drafts were produced; stopping")
                 return 3
         if command in ("package", "run"):
-            package(ctx)
+            package(ctx, only=args.only)
         if command in ("validate", "run"):
-            results = validate(ctx, mutation=not args.no_mutation)
+            results = validate(ctx, mutation=not args.no_mutation, only=args.only)
+            failed = [r.task_id for r in results if not r.passed]
+            if failed and not (command == "run" and args.harden):
+                log.error("validation failed for: %s", ", ".join(failed))
+                exit_code = 1
+        if command == "harden" or (command == "run" and args.harden):
+            changed = harden.run(ctx, only=args.only)
+            log.info("hardened drafts changed: %s", ", ".join(changed) or "none")
+            if changed:
+                package(ctx, only=changed)
+                validate(ctx, mutation=True, only=changed)
+            results = [load_validation(p) for p in sorted((ctx.run_dir / "validation").glob("*.json"))
+                       if not args.only or p.stem in args.only]
             failed = [r.task_id for r in results if not r.passed]
             if failed:
                 log.error("validation failed for: %s", ", ".join(failed))
                 exit_code = 1
-        if command in ("report", "run"):
+        if command in ("report", "run", "harden"):
             report(ctx)
     except ImportError as exc:
         log.error("%s needs a module that is not available yet: %s", command, exc)

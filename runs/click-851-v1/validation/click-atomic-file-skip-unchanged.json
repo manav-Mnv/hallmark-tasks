@@ -9,6 +9,7 @@
   ],
   "mutation_total": 40,
   "mutation_killed": 31,
+  "mutation_equivalent": 0,
   "lint_ok": true,
   "gates": {
     "files_present": true,
@@ -30,7 +31,7 @@
   },
   "notes": [
     "lint: accepted by design: ['shared-verifier']",
-    "surviving mutants: src/click/types.py: drop hunk 1/6; src/click/types.py: drop hunk 2/6; src/click/types.py: drop hunk 3/6; src/click/utils.py: drop hunk 1/5; src/click/_compat.py line 465: 64 -> 65; src/click/_compat.py line 381: False -> True; src/click/_compat.py line 465: 1024 -> 1025; src/click/utils.py lines 438-438: raise ValueError(\"'skip_unchanged' requires 'atomic=True'.\") -> pass"
+    "9 surviving mutant(s), see report: m003-drop-hunk src/click/types.py: drop hunk 1/6; m004-drop-hunk src/click/types.py: drop hunk 2/6; m005-drop-hunk src/click/types.py: drop hunk 3/6; m009-drop-hunk src/click/utils.py: drop hunk 1/5; m017-int-off-by-one src/click/_compat.py line 465: 64 -> 65"
   ],
   "log_paths": {
     "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\lint.json",

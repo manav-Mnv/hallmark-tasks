@@ -231,6 +231,33 @@ def _check_draft(draft: TaskDraft, profile: RepoProfile) -> None:
         raise ValueError("invalid TaskDraft: " + "; ".join(problems))
 
 
+_RESERVED_DRAFT_KEYS = {"harbor", "mutation", "equivalent_mutants"}
+
+
+def equivalent_mutant_claims(raw: Any) -> list[dict[str, str]]:
+    """Normalise ``draft.metadata["equivalent_mutants"]`` for task.toml.
+
+    Each claim needs ``id`` (``"m003"`` or the full ``"m003-flip-compare"``)
+    and a non-empty ``reason``; optional ``operator`` / ``fingerprint`` are
+    kept. Malformed entries raise ``ValueError`` (a silent drop would hide a
+    reviewer's decision). Sorted by id for stable output.
+    """
+    if not raw:
+        return []
+    if not isinstance(raw, list):
+        raise ValueError("equivalent_mutants must be a list of {id, reason}")
+    out = []
+    for item in raw:
+        if not isinstance(item, dict) or not str(item.get("id", "")).strip() or not str(item.get("reason", "")).strip():
+            raise ValueError(f"equivalent_mutants entry needs id and reason: {item!r}")
+        claim = {"id": str(item["id"]).strip(), "reason": str(item["reason"]).strip()}
+        for key in ("operator", "fingerprint"):
+            if item.get(key):
+                claim[key] = str(item[key])
+        out.append(claim)
+    return sorted(out, key=lambda c: c["id"])
+
+
 def build_task_toml(draft: TaskDraft, profile: RepoProfile) -> dict[str, Any]:
     idea = draft.idea
     description = idea.title.strip()
@@ -270,8 +297,16 @@ def build_task_toml(draft: TaskDraft, profile: RepoProfile) -> dict[str, Any]:
         "harbor": {"lint": {"ignore": ["shared-verifier"]}},
     }
     for key, value in (draft.metadata or {}).items():
-        if key not in metadata and key != "harbor" and isinstance(value, (str, int, float, bool, list)):
+        if key in metadata or key in _RESERVED_DRAFT_KEYS:
+            continue
+        if isinstance(value, (str, int, float, bool)) or (
+            isinstance(value, list) and all(isinstance(v, (str, int, float, bool)) for v in value)
+        ):
             metadata[key] = value
+    equivalent = equivalent_mutant_claims((draft.metadata or {}).get("equivalent_mutants"))
+    if equivalent:
+        # [metadata.mutation] equivalent = [{ id = "m003", reason = "..." }, ...]
+        metadata["mutation"] = {"equivalent": equivalent}
 
     return {
         "schema_version": "1.4",

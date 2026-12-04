@@ -79,6 +79,9 @@ class ValidationResult:
     oracle_repeats: list[float | None] = field(default_factory=list)
     mutation_total: int = 0
     mutation_killed: int = 0
+    # Survivors a reviewer judged behaviour-preserving (e.g. dropping a docstring
+    # hunk). Reported separately; never silently subtracted from the raw score.
+    mutation_equivalent: int = 0
     lint_ok: bool | None = None
     gates: dict[str, bool] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)

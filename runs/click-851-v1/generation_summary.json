@@ -2,10 +2,32 @@
   "run_id": "click-851-v1",
   "llm": {
     "calls": 27,
-    "cached_calls": 1,
-    "input_tokens": 503232,
-    "output_tokens": 89109,
-    "cost_usd": 5.427231999999999
+    "cached_calls": 4,
+    "input_tokens": 520406,
+    "output_tokens": 93328,
+    "cost_usd": 5.5935,
+    "by_stage": {
+      "ideate": {
+        "calls": 1,
+        "cost_usd": 0.1663
+      },
+      "implement": {
+        "calls": 5,
+        "cost_usd": 2.8692
+      },
+      "repair": {
+        "calls": 3,
+        "cost_usd": 1.3625
+      },
+      "specify": {
+        "calls": 9,
+        "cost_usd": 0.815
+      },
+      "review": {
+        "calls": 9,
+        "cost_usd": 0.3806
+      }
+    }
   },
   "drafts": [
     "click-atomic-file-skip-unchanged",

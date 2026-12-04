@@ -159,3 +159,27 @@ def test_rekey_migrates_old_records(tmp_path):
     assert rekey(tmp_path) == 1
     assert (tmp_path / f"{cache_key('p', 'm', 's')}.json").is_file()
     assert rekey(tmp_path) == 0
+
+
+def test_llm_usage_sums_live_calls_across_invocations(tmp_path):
+    import json
+
+    from taskfoundry.cli import llm_usage
+
+    log = tmp_path / "run_log.jsonl"
+    events = [
+        {"event": "llm_call", "stage": "implement", "cached": False,
+         "input_tokens": 100, "output_tokens": 10, "cost_usd": 1.5},
+        {"event": "stage_end", "stage": "implement"},
+        # a later command (e.g. validate) appends to the same log
+        {"event": "llm_call", "stage": "harden", "cached": False,
+         "input_tokens": 50, "output_tokens": 5, "cost_usd": 0.25},
+        {"event": "llm_call", "stage": "harden", "cached": True,
+         "input_tokens": 50, "output_tokens": 5, "cost_usd": 0.25},
+    ]
+    log.write_text("\n".join(json.dumps(e) for e in events) + "\nnot json\n", encoding="utf-8")
+    usage = llm_usage(log)
+    assert usage["calls"] == 2 and usage["cached_calls"] == 1
+    assert usage["input_tokens"] == 150 and usage["cost_usd"] == 1.75
+    assert usage["by_stage"]["harden"] == {"calls": 1, "cost_usd": 0.25}
+    assert llm_usage(tmp_path / "missing.jsonl")["calls"] == 0

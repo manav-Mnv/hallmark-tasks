@@ -27,7 +27,7 @@ from pathlib import Path
 
 from taskfoundry.models import RepoProfile
 
-STAGES = ("ideate", "implement", "repair", "specify", "review")
+STAGES = ("ideate", "implement", "repair", "specify", "review", "harden")
 
 
 def project_root() -> Path:

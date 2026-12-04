@@ -20,8 +20,10 @@ per-mutant outcomes is written next to them.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import shutil
 import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
@@ -161,7 +163,10 @@ def run_mutation(
 
     def grade(m: mutation.Mutant) -> dict[str, Any]:
         (out_dir / f"{m.mutant_id}.patch").write_bytes(m.patch.encode("utf-8"))
-        rec: dict[str, Any] = {"id": m.mutant_id, "operator": m.operator, "description": m.description}
+        rec: dict[str, Any] = {
+            "id": m.mutant_id, "operator": m.operator, "description": m.description,
+            "fingerprint": m.fingerprint,
+        }
         try:
             outcomes = local.run_in_docker(profile, m.patch, task["test_files"])
             reward, report = compute_reward(outcomes or None, f2p, p2p)
@@ -185,6 +190,8 @@ def run_mutation(
         "total": len(counted),
         "killed": sum(1 for r in counted if r["killed"]),
         "generated": len(mutants),
+        "mutator_version": mutation.MUTATOR_VERSION,
+        "patch_sha256": hashlib.sha256(patch.encode("utf-8")).hexdigest(),
         "invalid_or_error": len(records) - len(counted),
         "by_operator": {},
         "survivors": [r for r in counted if not r["killed"]],
@@ -196,6 +203,140 @@ def run_mutation(
         slot["killed"] += int(bool(r["killed"]))
     (out_dir / "mutation.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
+
+
+# ------------------------------------------------------- equivalence review
+
+#: An "equivalent" claim on these operators is suspicious: flipping a
+#: comparison, a boolean, and/or, or deleting a raise almost always changes
+#: behaviour, so the report flags such claims "needs review".
+NEEDS_REVIEW_OPERATORS = frozenset({"flip-compare", "swap-bool", "swap-logic", "delete-raise"})
+#: Quality bar for the adjusted mutation score. Reported, never part of ``passed``.
+MUTATION_SCORE_THRESHOLD = 0.80
+HISTORY_FILE = "mutation_history.json"
+
+
+def _claim_matches(claim_id: str, mutant_id: str) -> bool:
+    return claim_id == mutant_id or claim_id == mutant_id.split("-", 1)[0]
+
+
+def assess_mutation(
+    records: list[dict[str, Any]],
+    claims: list[dict[str, Any]] | None,
+    previous_survivors: list[str] | tuple[str, ...] = (),
+    *,
+    threshold: float = MUTATION_SCORE_THRESHOLD,
+) -> dict[str, Any]:
+    """Combine raw mutant outcomes with reviewer equivalence claims.
+
+    * ``killed`` / ``total`` stay raw (errors and invalid patches excluded).
+    * ``equivalent`` = survivors whose id appears in ``claims``.
+    * ``adjusted_score`` = killed / (total - equivalent).
+    * every survivor and every previously-surviving mutant gets a verdict:
+      ``killed later`` | ``equivalent`` | ``surviving``.
+    * claims on suspicious operators or with a stale fingerprint are flagged
+      ``needs_review``; claims that match no survivor are listed in
+      ``claim_issues`` and ignored.
+    """
+    claims = list(claims or [])
+    counted = [r for r in records if r.get("killed") is not None]
+    by_id = {r["id"]: r for r in counted}
+    previous = set(previous_survivors)
+    verdicts: list[dict[str, Any]] = []
+    used_claims: set[int] = set()
+    equivalent = 0
+    for r in counted:
+        was_survivor = r["id"] in previous
+        if r["killed"]:
+            if was_survivor:
+                verdicts.append({**_brief(r), "verdict": "killed later"})
+            continue
+        idx = next((i for i, c in enumerate(claims) if _claim_matches(str(c.get("id")), r["id"])), None)
+        if idx is None:
+            verdicts.append({**_brief(r), "verdict": "surviving"})
+            continue
+        used_claims.add(idx)
+        claim = claims[idx]
+        equivalent += 1
+        review = []
+        if r["operator"] in NEEDS_REVIEW_OPERATORS:
+            review.append(f"operator {r['operator']} rarely preserves behaviour")
+        if claim.get("fingerprint") and claim["fingerprint"] != r.get("fingerprint"):
+            review.append("fingerprint mismatch: claim was made for a different mutant")
+        verdicts.append({
+            **_brief(r),
+            "verdict": "equivalent",
+            "reason": claim.get("reason", ""),
+            "needs_review": bool(review),
+            "review_reasons": review,
+        })
+    claim_issues = []
+    for i, c in enumerate(claims):
+        if i in used_claims:
+            continue
+        cid = str(c.get("id"))
+        hit = next((r for r in counted if _claim_matches(cid, r["id"])), None)
+        if hit is not None and hit["killed"]:
+            claim_issues.append({"id": cid, "issue": "claimed equivalent but the tests kill it (claim ignored)"})
+        elif hit is None:
+            claim_issues.append({"id": cid, "issue": "no mutant with this id in this run (stale claim, ignored)"})
+    total = len(counted)
+    killed = sum(1 for r in counted if r["killed"])
+    denom = total - equivalent
+    adjusted = killed / denom if denom else None
+    return {
+        "total": total,
+        "killed": killed,
+        "equivalent": equivalent,
+        "raw_score": killed / total if total else None,
+        "adjusted_score": adjusted,
+        "threshold": threshold,
+        "score_ok": (adjusted is None and total > 0) or (adjusted is not None and adjusted >= threshold),
+        "verdicts": sorted(verdicts, key=lambda v: v["id"]),
+        "needs_review": sorted(v["id"] for v in verdicts if v.get("needs_review")),
+        "claim_issues": claim_issues,
+        "known_ids": sorted(by_id),
+    }
+
+
+def _brief(r: dict[str, Any]) -> dict[str, Any]:
+    return {k: r.get(k) for k in ("id", "operator", "description", "fingerprint")}
+
+
+def _read_history(path: Path, patch: str) -> list[str]:
+    """Ids that survived in an earlier run of the *same* reference patch."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if data.get("mutator_version") != mutation.MUTATOR_VERSION or data.get(
+        "patch_sha256"
+    ) != hashlib.sha256(patch.encode("utf-8")).hexdigest():
+        return []
+    return list(data.get("ever_survived", []))
+
+
+def _write_history(path: Path, patch: str, ever_survived: set[str]) -> None:
+    path.write_text(json.dumps({
+        "mutator_version": mutation.MUTATOR_VERSION,
+        "patch_sha256": hashlib.sha256(patch.encode("utf-8")).hexdigest(),
+        "ever_survived": sorted(ever_survived),
+    }, indent=2), encoding="utf-8")
+
+
+def _reset_work_dir(wdir: Path) -> None:
+    """Fresh work dir for a re-validation: everything from the previous run is
+    removed (no stale jobs, mutants or JSON can be read back), except the
+    mutation history used to report "killed later"."""
+    if wdir.exists():
+        for child in wdir.iterdir():
+            if child.name == HISTORY_FILE:
+                continue
+            if child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+    wdir.mkdir(parents=True, exist_ok=True)
 
 
 # ------------------------------------------------------------------- public
@@ -219,7 +360,7 @@ def validate_task(
     task = load_task(task_dir)
     task_id = task["config"].get("metadata", {}).get("task_id") or task_dir.name
     wdir = Path(work_dir).resolve() / task_id
-    wdir.mkdir(parents=True, exist_ok=True)
+    _reset_work_dir(wdir)
     timings: dict[str, float] = {}
     summary: dict[str, Any] = {"task_id": task_id, "task_dir": str(task_dir)}
 
@@ -327,11 +468,31 @@ def validate_task(
             )
             result.mutation_total = msum["total"]
             result.mutation_killed = msum["killed"]
+            claims = (task["config"].get("metadata", {}).get("mutation", {}) or {}).get("equivalent", [])
+            history_path = wdir / HISTORY_FILE
+            previous = _read_history(history_path, task["patch"])
+            assessment = assess_mutation(msum["mutants"], claims, previous)
+            result.mutation_equivalent = assessment["equivalent"]
+            summary["mutation_assessment"] = assessment
+            summary["quality"] = {
+                "mutation_score_ok": assessment["score_ok"],
+                "mutation_raw_score": assessment["raw_score"],
+                "mutation_adjusted_score": assessment["adjusted_score"],
+                "mutation_threshold": assessment["threshold"],
+                "equivalent_needs_review": assessment["needs_review"],
+            }
+            _write_history(history_path, task["patch"], set(previous) | {s["id"] for s in msum["survivors"]})
+            if assessment["needs_review"]:
+                result.notes.append(f"equivalence claims needing review: {assessment['needs_review']}")
+            for issue in assessment["claim_issues"]:
+                result.notes.append(f"equivalence claim {issue['id']}: {issue['issue']}")
             result.log_paths["mutation"] = str(wdir / "mutation" / "mutation.json")
             summary["mutation"] = {k: v for k, v in msum.items() if k != "mutants"}
-            if msum["survivors"]:
+            still = [v for v in assessment["verdicts"] if v["verdict"] == "surviving"]
+            if still:
                 result.notes.append(
-                    "surviving mutants: " + "; ".join(s["description"] for s in msum["survivors"][:8])
+                    f"{len(still)} surviving mutant(s), see report: "
+                    + "; ".join(f"{v['id']} {v['description']}" for v in still[:5])
                 )
         except Exception as exc:
             result.notes.append(f"mutation testing failed: {type(exc).__name__}: {exc}"[:500])

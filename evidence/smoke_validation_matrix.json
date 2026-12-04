@@ -1,7 +1,18 @@
 {
-  "generated_at": "2026-12-04T10:19:15+0530",
+  "generated_at": "2026-12-04T16:41:12+0530",
   "n_tasks": 1,
   "n_passed": 1,
+  "totals": {
+    "mutation_killed": 32,
+    "mutation_total": 33,
+    "mutation_equivalent": 0,
+    "mutation_raw_score": 0.9696969696969697,
+    "mutation_adjusted_score": 0.9696969696969697,
+    "n_mutation_score_ok": 1,
+    "n_equivalent_needs_review": 0,
+    "oracle_runs": 3,
+    "oracle_runs_at_1": 3
+  },
   "tasks": [
     {
       "task_id": "click-smoke-bytesize",
@@ -14,6 +25,7 @@
       ],
       "mutation_total": 33,
       "mutation_killed": 32,
+      "mutation_equivalent": 0,
       "lint_ok": true,
       "gates": {
         "files_present": true,
@@ -35,7 +47,7 @@
       },
       "notes": [
         "lint: accepted by design: ['shared-verifier']",
-        "surviving mutants: src/click/types.py line 948: 0 -> 1"
+        "1 surviving mutant(s), see report: m030-int-off-by-one src/click/types.py line 948: 0 -> 1"
       ],
       "log_paths": {
         "lint": "M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\lint.json",
@@ -49,6 +61,7 @@
       },
       "passed": true,
       "mutation_score": 0.9696969696969697,
+      "mutation_adjusted_score": 0.9696969696969697,
       "mutation_by_operator": {
         "drop-hunk": {
           "total": 2,
@@ -71,20 +84,37 @@
           "killed": 2
         }
       },
+      "mutation_verdicts": [
+        {
+          "id": "m030-int-off-by-one",
+          "operator": "int-off-by-one",
+          "description": "src/click/types.py line 948: 0 -> 1",
+          "fingerprint": "a5e0d6b293bb",
+          "verdict": "surviving"
+        }
+      ],
+      "mutation_claim_issues": [],
+      "quality": {
+        "mutation_score_ok": true,
+        "mutation_raw_score": 0.9696969696969697,
+        "mutation_adjusted_score": 0.9696969696969697,
+        "mutation_threshold": 0.8,
+        "equivalent_needs_review": []
+      },
       "timings_sec": {
-        "lint": 3.8,
-        "fastpath_reference": 9.2,
-        "fastpath_f2p_individual": 29.8,
-        "harbor_nop": 39.8,
-        "harbor_oracle": 46.8,
-        "mutation": 117.9
+        "lint": 5.2,
+        "fastpath_reference": 10.2,
+        "fastpath_f2p_individual": 34.3,
+        "harbor_nop": 64.7,
+        "harbor_oracle": 78.1,
+        "mutation": 110.3
       },
       "harbor": {
         "nop": {
           "rewards": [
             0.0
           ],
-          "seconds": 39.8,
+          "seconds": 64.7,
           "command": "run -p M:\\ry\\Innodata\\workspace\\smoke\\click-smoke-bytesize -a nop -k 1 -o M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs --job-name nop --no-delete -y"
         },
         "oracle": {
@@ -93,7 +123,7 @@
             1.0,
             1.0
           ],
-          "seconds": 46.8,
+          "seconds": 78.1,
           "command": "run -p M:\\ry\\Innodata\\workspace\\smoke\\click-smoke-bytesize -a oracle -k 3 -o M:\\ry\\Innodata\\workspace\\smoke\\_validation\\click-smoke-bytesize\\jobs --job-name oracle --no-delete -y"
         }
       }
