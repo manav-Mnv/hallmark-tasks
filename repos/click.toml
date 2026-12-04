@@ -1,5 +1,6 @@
 # Starter repository profile: pallets/click
-# Verified 2026-12-04: 2434 passed, 24 skipped, 1 xfailed in python:3.12-slim.
+# Verified 2026-12-04 in python:3.12-slim (+ less): 2434 passed, 24 skipped, 1 xfailed.
+# Without `less` installed, the 24 `less` parametrisations of test_echo_via_pager fail at base.
 
 name = "click"
 url = "https://github.com/pallets/click"
@@ -8,8 +9,26 @@ base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 language = "python"
 license = "BSD-3-Clause"
 docker_base_image = "python:3.12-slim"
-install_cmd = "pip install --no-cache-dir -e . pytest==8.4.1"
+docker_base_image_pinned = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+apt_packages = ["less"]
+# Exact versions resolved inside the image, so judges get the same environment we validated.
+install_cmd = "pip install --no-cache-dir -e . pytest==8.4.1 iniconfig==2.3.1 packaging==26.4 pluggy==1.7.0 Pygments==2.21.0"
 test_cmd = "python -m pytest -p no:cacheprovider -q --junitxml={junit} {targets}"
 test_dir = "tests"
 source_dirs = ["src/click"]
 test_framework = "pytest"
+upstream_branch = "main"
+
+# Themes other teams have crowded (see research/landscape.md) and areas under
+# active upstream rewrite. The novelty gate rejects ideas that land here.
+avoid_themes = [
+  { name = "mutually exclusive / conflicting / required-together options", pattern = 'mutual(ly)?[ _-]?exclusiv|conflicts?[ _-]?with|requires?[ _-]?(one|any|all)[ _-]?of|option[ _-]?constraints?' },
+  { name = "command aliases", pattern = '\baliase?s?\b' },
+  { name = "help sections / option groups", pattern = '(help|option)[ _-]?(sections?|groups?)\b' },
+  { name = "Duration / JSON / Regex / ByteSize parameter types", pattern = '\b(duration|json|regex|bytesize|byte[ _-]size)\b' },
+  { name = "_FILE env-var secrets", pattern = '(?-i:_FILE)\b|secrets? from (a )?files?' },
+  { name = "did-you-mean suggestions", pattern = 'did[ _-]?you[ _-]?mean|close[ _-]?match' },
+  { name = "default subcommand", pattern = 'default[ _-]?sub[ _-]?command' },
+  { name = "colour / NO_COLOR theming", pattern = '\bno_color\b|force_color|colou?r[ _-]?themes?' },
+]
+avoid_modules = ["src/click/parser.py"]
