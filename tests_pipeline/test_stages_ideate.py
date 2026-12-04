@@ -91,8 +91,11 @@ def test_novelty_gate_checks_base_and_upstream(mini):
     assert ref is not None
     checker = NoveltyChecker(profile, clone, ref, root / "novelty.json", use_gh=False)
 
+    # An existing name is an extension point (a behaviour change), not a rejection.
     exists = idea("dup", "output-termui", ["src/mini/core.py"], "t", api=["greet"])
-    assert any("already exists at base" in p for p in checker.check(exists))
+    assert checker.check(exists) == []
+    assert "behaviour change" in exists.novelty_evidence
+    assert "extends existing: `greet`" in exists.novelty_evidence
     upstream = idea("up", "output-termui", ["src/mini/core.py"], "t", api=["shout_loudly"])
     assert any("already exists upstream" in p for p in checker.check(upstream))
     novel = idea("new", "output-termui", ["src/mini/core.py"], "t", api=["whisper_softly"])

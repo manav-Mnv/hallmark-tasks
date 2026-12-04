@@ -12,6 +12,7 @@ moves, and a replayed run must make the same decisions it made live.
 
 from __future__ import annotations
 
+import ast
 import json
 import logging
 import re
@@ -33,6 +34,26 @@ BUGFIX_WORDS = re.compile(
 )
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 MIN_NAME_LEN = 5
+
+
+def name_targets(idea: FeatureIdea) -> list[tuple[str, str | None, str]]:
+    """``(key, owner, leaf)`` per public name: ``CliRunner.complete(...)`` ->
+    ``("CliRunner.complete", "CliRunner", "complete")``; bare names have no owner.
+
+    Qualified names are checked against their owner's definition, so a common
+    method word (``complete``) is not mistaken for an existing API.
+    """
+    targets: list[tuple[str, str | None, str]] = []
+    for entry in idea.public_api:
+        dotted = entry.split("(")[0].strip().strip("`")
+        parts = [p for p in dotted.split(".") if p and p != "click"]
+        if not parts or not _IDENT.fullmatch(parts[-1]) or len(parts[-1]) < MIN_NAME_LEN:
+            continue
+        owner = parts[-2] if len(parts) >= 2 and _IDENT.fullmatch(parts[-2]) else None
+        key = f"{owner}.{parts[-1]}" if owner else parts[-1]
+        if key not in [t[0] for t in targets]:
+            targets.append((key, owner, parts[-1]))
+    return targets
 
 
 def new_names(idea: FeatureIdea) -> list[str]:
@@ -123,8 +144,8 @@ class NoveltyChecker:
         evidence: list[str] = []
         extended: list[str] = []
         fresh = 0
-        for name in new_names(idea):
-            facts = self._lookup(name)
+        for name, owner, leaf in name_targets(idea):
+            facts = self._lookup(name, owner, leaf)
             if facts["at_base"]:
                 # An existing name the feature extends (e.g. a new parameter on
                 # `Choice`). Not novel by itself, but not a reason to reject either.
@@ -146,18 +167,22 @@ class NoveltyChecker:
                    "mentions" if facts.get("searched") else ", gh search skipped")
             )
         if not fresh:
-            problems.append("every public name already exists at base; nothing new is added")
+            # Changes to existing behaviour are in scope per the participant guide; the
+            # names cannot prove novelty, so we lean on the idea's own evidence.
+            evidence.append("behaviour change to existing API (no new public names)")
         if extended:
             evidence.append("extends existing: " + ", ".join(f"`{n}`" for n in extended))
         idea.novelty_evidence = "; ".join(evidence)
         return problems
 
     # ------------------------------------------------------------------ lookups
-    def _lookup(self, name: str) -> dict:
+    def _lookup(self, name: str, owner: str | None = None, leaf: str | None = None) -> dict:
+        leaf = leaf or name
         if name not in self._cache:
             facts = {
-                "at_base": self._grep(name, self.profile.base_commit),
-                "upstream": bool(self.upstream_ref) and self._grep(name, self.upstream_ref),
+                "at_base": self._exists(owner, leaf, self.profile.base_commit),
+                "upstream": bool(self.upstream_ref)
+                and self._exists(owner, leaf, self.upstream_ref),
                 "searched": False,
             }
             if self.use_gh:
@@ -166,12 +191,73 @@ class NoveltyChecker:
             write_json(self.cache_path, self._cache)
         return self._cache[name]
 
-    def _grep(self, name: str, ref: str | None) -> bool:
+    def _exists(self, owner: str | None, leaf: str, ref: str | None) -> bool:
         if not ref:
             return False
-        proc = git(["grep", "-q", "-w", "-e", name, ref, "--", *self.profile.source_dirs],
+        if owner is None:
+            return self._grep(["-w", "-e", leaf], ref)
+        # Find files that define the owner (class or module); the member counts as
+        # existing only if one of those files defines it.
+        files = self._grep_files([
+            "-E", "-e", rf"^\s*class\s+{re.escape(owner)}\b"], ref)
+        if not files:
+            files = [f for f in self._list_files(ref)
+                     if Path(f).stem == owner.lower()]
+        if not files:
+            return self._grep(["-w", "-e", leaf], ref)
+        if self.profile.language == "python":
+            return any(self._python_member(ref, f, owner, leaf) for f in files)
+        pattern = rf"^\s*(async\s+)?def\s+{re.escape(leaf)}\b|^\s*{re.escape(leaf)}\s*[:=]"
+        return self._grep(["-E", "-e", pattern], ref, paths=files)
+
+    def _python_member(self, ref: str, path: str, owner: str, leaf: str) -> bool:
+        """Does class ``owner`` in ``path`` define ``leaf`` (method, class attribute,
+        ``self.<leaf>`` assignment, or ``__init__`` parameter)? Module owners match
+        top-level definitions."""
+        proc = git(["show", f"{ref}:{path}"], cwd=self.clone, check=False)
+        try:
+            tree = ast.parse(proc.stdout)
+        except SyntaxError:
+            return self._grep(["-w", "-e", leaf], ref, paths=[path])
+        scopes = [n for n in ast.walk(tree)
+                  if isinstance(n, ast.ClassDef) and n.name == owner]
+        if not scopes and Path(path).stem == owner.lower():
+            scopes = [tree]
+        for scope in scopes:
+            for node in ast.walk(scope):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if node.name == leaf:
+                        return True
+                    if node.name == "__init__" and scope is not tree:
+                        args = node.args
+                        params = [*args.posonlyargs, *args.args, *args.kwonlyargs]
+                        if any(a.arg == leaf for a in params):
+                            return True
+                elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                    for t in targets:
+                        if isinstance(t, ast.Name) and t.id == leaf:
+                            return True
+                        if (isinstance(t, ast.Attribute) and t.attr == leaf
+                                and isinstance(t.value, ast.Name) and t.value.id == "self"):
+                            return True
+        return False
+
+    def _grep(self, args: list[str], ref: str, paths: list[str] | None = None) -> bool:
+        proc = git(["grep", "-q", *args, ref, "--", *(paths or self.profile.source_dirs)],
                    cwd=self.clone, check=False)
         return proc.returncode == 0
+
+    def _grep_files(self, args: list[str], ref: str) -> list[str]:
+        proc = git(["grep", "-l", *args, ref, "--", *self.profile.source_dirs],
+                   cwd=self.clone, check=False)
+        # git grep on a ref prints "<ref>:<path>"
+        return [line.split(":", 1)[1] for line in proc.stdout.splitlines() if ":" in line]
+
+    def _list_files(self, ref: str) -> list[str]:
+        proc = git(["ls-tree", "-r", "--name-only", ref, "--", *self.profile.source_dirs],
+                   cwd=self.clone, check=False)
+        return proc.stdout.splitlines()
 
     def _gh(self, name: str) -> dict:
         repo = "/".join(self.profile.url.rstrip("/").split("/")[-2:])
