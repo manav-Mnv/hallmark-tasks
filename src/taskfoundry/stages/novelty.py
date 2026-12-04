@@ -121,15 +121,23 @@ class NoveltyChecker:
         """Reasons the idea is not novel (empty list = novel). Records evidence on the idea."""
         problems: list[str] = []
         evidence: list[str] = []
+        extended: list[str] = []
+        fresh = 0
         for name in new_names(idea):
             facts = self._lookup(name)
             if facts["at_base"]:
-                problems.append(f"`{name}` already exists at base")
+                # An existing name the feature extends (e.g. a new parameter on
+                # `Choice`). Not novel by itself, but not a reason to reject either.
+                extended.append(name)
+                continue
+            fresh += 1
             if facts["upstream"]:
                 problems.append(f"`{name}` already exists upstream ({self.upstream_ref})")
-            prs = [p for p in facts.get("prs", []) if p["state"] in ("open", "merged")]
+            # Only open PRs signal competing work. A merged PR that mentions a name
+            # absent at base and upstream refers to something since removed.
+            prs = [p for p in facts.get("prs", []) if p["state"] == "open"]
             if prs:
-                problems.append(f"`{name}` appears in upstream PR(s): "
+                problems.append(f"`{name}` appears in open upstream PR(s): "
                                 + ", ".join(p["url"] for p in prs[:3]))
             evidence.append(
                 f"`{name}`: absent at base"
@@ -137,6 +145,10 @@ class NoveltyChecker:
                 + (f", {len(facts.get('issues', []))} issue / {len(facts.get('prs', []))} PR "
                    "mentions" if facts.get("searched") else ", gh search skipped")
             )
+        if not fresh:
+            problems.append("every public name already exists at base; nothing new is added")
+        if extended:
+            evidence.append("extends existing: " + ", ".join(f"`{n}`" for n in extended))
         idea.novelty_evidence = "; ".join(evidence)
         return problems
 
