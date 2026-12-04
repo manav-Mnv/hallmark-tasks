@@ -1,5 +1,8 @@
 # Team charter — TaskFoundry (Innodata AI Hackathon, Track 1: Coding Task Factory)
 
+Entry: **solo** · Team name: **TaskFoundry** · Team leader: **Manav Sinh**
+(use these on slide 1 of the deck and in README/docs).
+
 Deadline: **Sun 6 Dec 2026, 23:55 IST** (portal closes then; plan to submit by 20:00 IST).
 
 ## The goal in one line
