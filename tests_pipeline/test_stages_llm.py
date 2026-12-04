@@ -22,7 +22,7 @@ from taskfoundry.llm.parsing import (
 def test_cache_key_is_stable_across_processes():
     # pinned value: changing the key scheme silently invalidates every shipped replay cache
     assert cache_key("hello", "claude-opus-5-5", "sys") == (
-        "0a8036a2885e26133ed998b2fb7ed6242df0fb2d3835546df90f55cde1380b7c"
+        "d6495fa011d2b4b696015846de21126a61ad202a1dc56b958a713802ffe08b86"
     )
 
 
@@ -133,3 +133,29 @@ def test_fenced_blocks_attributes_and_nested_fences():
     assert [(b.lang, b.attrs.get("path")) for b in blocks] == [
         ("python", "tests/test_x.py"), ("edit", "src/a.py")]
     assert "inner fence" in blocks[0].body
+
+
+def test_cache_key_ignores_run_to_run_volatility():
+    # assertion text from a failing test differs on every run (timestamps, inodes,
+    # addresses, durations); replay must still find the recorded call
+    a = ("E  assert 1796379050333826709 == 1000000000\n"
+         "os.stat_result(st_mode=33188, st_ino=458662, st_mtime=1796379050)\n"
+         "<obj at 0x7f3a2b1c9d40> ... 3 failed in 5.44s /tmp/pytest-of-root/pytest-3/x")
+    b = ("E  assert 1796382245547481452 == 1000000000\n"
+         "os.stat_result(st_mode=33188, st_ino=458920, st_mtime=1796382245)\n"
+         "<obj at 0x7f00ffee1234> ... 3 failed in 6.02s /tmp/pytest-of-root/pytest-0/x")
+    assert cache_key(a, "m", "s") == cache_key(b, "m", "s")
+    # but real content changes still change the key
+    assert cache_key(a, "m", "s") != cache_key(a.replace("3 failed", "4 failed"), "m", "s")
+
+
+def test_rekey_migrates_old_records(tmp_path):
+    import json
+
+    from taskfoundry.llm.cache import rekey
+
+    rec = {"key": "old", "model": "m", "system": "s", "prompt": "p", "response": {}}
+    (tmp_path / "old.json").write_text(json.dumps(rec), encoding="utf-8")
+    assert rekey(tmp_path) == 1
+    assert (tmp_path / f"{cache_key('p', 'm', 's')}.json").is_file()
+    assert rekey(tmp_path) == 0
