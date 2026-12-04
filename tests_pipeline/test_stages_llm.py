@@ -214,3 +214,14 @@ def test_run_config_does_not_store_the_machine_root(tmp_path):
     (moved / "runs").mkdir(parents=True)
     (tmp_path / "runs" / "r1").rename(moved / "runs" / "r1")
     assert Path(RunConfig.load(moved / "runs" / "r1").root) == moved.resolve()
+
+
+def test_claude_code_backend_needs_the_cli_only_when_called(monkeypatch):
+    from hallmark.llm.base import LLMError
+    from hallmark.llm.claude_code import ClaudeCodeBackend
+
+    monkeypatch.delenv("HALLMARK_CLAUDE_BIN", raising=False)
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    backend = ClaudeCodeBackend()  # package/validate build it but never call it
+    with pytest.raises(LLMError, match="not found on PATH"):
+        backend.command(system="s", model=None, effort=None)

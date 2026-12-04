@@ -41,7 +41,8 @@ def relativize(obj: Any, root: Path | str | None) -> Any:
     if root is None:
         return obj
     forms = {str(root), str(Path(root)), Path(root).as_posix(),
-             str(Path(root).resolve()), Path(root).resolve().as_posix()}
+             str(Path(root).resolve()), Path(root).resolve().as_posix(),
+             str(root).replace("\\", "/")}
     forms = {f.rstrip("\\/") for f in forms if f.rstrip("\\/")}
     rx = re.compile("(?:" + "|".join(re.escape(f) for f in sorted(forms, key=len, reverse=True))
                     + r")(?:[\\/]([^\s\"']*)|(?=$|[\s\"';,)]))")

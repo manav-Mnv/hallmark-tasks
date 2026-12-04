@@ -24,12 +24,19 @@ class ClaudeCodeBackend(LLMBackend):
     name = "claude-code"
 
     def __init__(self, executable: str | None = None, timeout_s: int = 1800) -> None:
-        exe = executable or os.environ.get("HALLMARK_CLAUDE_BIN") or shutil.which("claude")
-        if not exe:
-            raise LLMError("claude CLI not found on PATH (set HALLMARK_CLAUDE_BIN)")
-        self.executable = exe
+        # Resolved on first use, so commands that never call a model (package,
+        # validate, report) run on machines without Claude Code installed.
+        self._executable = executable
         self.timeout_s = timeout_s
         self.extra_args = shlex.split(os.environ.get("HALLMARK_CLAUDE_ARGS", ""))
+
+    @property
+    def executable(self) -> str:
+        exe = (self._executable or os.environ.get("HALLMARK_CLAUDE_BIN")
+               or shutil.which("claude"))
+        if not exe:
+            raise LLMError("claude CLI not found on PATH (set HALLMARK_CLAUDE_BIN)")
+        return exe
 
     def command(self, *, system: str, model: str | None, effort: str | None) -> list[str]:
         cmd = [
