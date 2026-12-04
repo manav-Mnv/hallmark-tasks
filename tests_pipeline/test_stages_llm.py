@@ -1,0 +1,135 @@
+"""LLM layer: cache keys, record/replay, CLI output parsing, robust extraction."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from taskfoundry.llm import CacheMiss, FakeBackend, LLMClient, LLMError, cache_key
+from taskfoundry.llm.cache import CachingBackend, ReplayBackend, ResponseCache
+from taskfoundry.llm.claude_code import ClaudeCodeBackend, parse_cli_output
+from taskfoundry.llm.client import render
+from taskfoundry.llm.parsing import (
+    ParseError,
+    extract_json,
+    extract_tagged,
+    fenced_blocks,
+)
+
+
+# ---------------------------------------------------------------- cache keys
+def test_cache_key_is_stable_across_processes():
+    # pinned value: changing the key scheme silently invalidates every shipped replay cache
+    assert cache_key("hello", "claude-opus-5-5", "sys") == (
+        "0a8036a2885e26133ed998b2fb7ed6242df0fb2d3835546df90f55cde1380b7c"
+    )
+
+
+def test_cache_key_depends_on_every_input():
+    base = cache_key("p", "m", "s")
+    assert base == cache_key("p", "m", "s")
+    assert len({base, cache_key("p2", "m", "s"), cache_key("p", "m2", "s"),
+                cache_key("p", "m", "s2"), cache_key("p", None, "s")}) == 5
+    assert cache_key("p", None) == cache_key("p", "default")
+
+
+# ---------------------------------------------------------------- record / replay
+def test_record_then_replay_round_trip(tmp_path: Path):
+    cache = ResponseCache(tmp_path / "llm_cache")
+    live = FakeBackend(["first answer"])
+    recorder = CachingBackend(live, cache)
+    first = recorder.complete("prompt", system="sys", model="m")
+    assert first.text == "first answer" and not first.cached
+    again = recorder.complete("prompt", system="sys", model="m")   # served from cache
+    assert again.cached and again.text == "first answer" and len(live.calls) == 1
+
+    replayed = ReplayBackend(cache).complete("prompt", system="sys", model="m")
+    assert replayed.cached and replayed.text == "first answer"
+
+
+def test_replay_miss_raises(tmp_path: Path):
+    replay = ReplayBackend(ResponseCache(tmp_path))
+    with pytest.raises(CacheMiss, match="replay cache miss"):
+        replay.complete("never recorded", system="", model="m")
+
+
+def test_client_logs_calls_and_never_retries_a_cache_miss(tmp_path: Path):
+    events: list[dict] = []
+    client = LLMClient(ReplayBackend(ResponseCache(tmp_path)), log=events.append, retries=3)
+    with pytest.raises(CacheMiss):
+        client.ask("revise", stage="specify", repo_name="x", instruction="i", tests="t",
+                   problems="p")
+    assert events == []
+
+    client = LLMClient(FakeBackend(["ok"]), log=events.append)
+    client.ask("revise", stage="specify", repo_name="x", instruction="i", tests="t", problems="p")
+    assert events[-1]["event"] == "llm_call" and events[-1]["template"] == "revise"
+
+
+def test_render_requires_every_variable():
+    assert render("a {{x}} b {y}", {"x": 1}) == "a 1 b {y}"
+    with pytest.raises(KeyError, match="x"):
+        render("{{x}}", {})
+
+
+# ---------------------------------------------------------------- claude -p output
+def test_parse_claude_cli_success():
+    out = ('{"type":"result","subtype":"success","is_error":false,"result":"hi",'
+           '"total_cost_usd":0.01,"usage":{"input_tokens":10,"cache_read_input_tokens":5,'
+           '"output_tokens":3},"modelUsage":{"claude-opus-5-5":{}}}')
+    response = parse_cli_output(out, "", 0, None, 1.0)
+    assert (response.text, response.model, response.input_tokens, response.output_tokens,
+            response.cost_usd) == ("hi", "claude-opus-5-5", 15, 3, 0.01)
+
+
+@pytest.mark.parametrize("stdout", [
+    '{"is_error": true, "result": "401 unauthorized"}',
+    '{"is_error": false, "subtype": "error_max_turns", "result": "x"}',
+    '{"is_error": false, "result": ""}',
+    "not json at all",
+])
+def test_parse_claude_cli_errors(stdout: str):
+    with pytest.raises(LLMError):
+        parse_cli_output(stdout, "boom", 1, None, 0.0)
+
+
+def test_claude_command_strips_overhead():
+    backend = ClaudeCodeBackend(executable="claude")
+    cmd = backend.command(system="S", model="claude-opus-5-5", effort="high")
+    assert cmd[:4] == ["claude", "-p", "--output-format", "json"]
+    for flag in ("--system-prompt", "--tools", "--strict-mcp-config", "--no-session-persistence"):
+        assert flag in cmd
+    assert cmd[cmd.index("--model") + 1] == "claude-opus-5-5"
+
+
+# ---------------------------------------------------------------- extraction
+@pytest.mark.parametrize("text, expected", [
+    ('{"a": 1}', {"a": 1}),
+    ('Sure! Here it is:\n```json\n{"a": [1, 2,],}\n```\nHope that helps.', {"a": [1, 2]}),
+    ('Ideas follow: [{"id": "x"}, {"id": "y"}] -- done', [{"id": "x"}, {"id": "y"}]),
+    ('preamble {not json} then {"ok": true}', {"ok": True}),
+])
+def test_extract_json_is_robust(text, expected):
+    assert extract_json(text) == expected
+
+
+def test_extract_json_failure():
+    with pytest.raises(ParseError):
+        extract_json("no structure here")
+
+
+def test_extract_tagged_takes_last_section():
+    text = "<instruction>draft</instruction>\nthinking...\n<instruction>\n# Final\n</instruction>"
+    assert extract_tagged(text, "instruction") == "# Final\n"
+    with pytest.raises(ParseError):
+        extract_tagged("nothing", "instruction")
+
+
+def test_fenced_blocks_attributes_and_nested_fences():
+    text = ("````python path=tests/test_x.py\n```\ninner fence\n```\n````\n"
+            "```edit path=src/a.py\nbody\n```\n")
+    blocks = fenced_blocks(text)
+    assert [(b.lang, b.attrs.get("path")) for b in blocks] == [
+        ("python", "tests/test_x.py"), ("edit", "src/a.py")]
+    assert "inner fence" in blocks[0].body
