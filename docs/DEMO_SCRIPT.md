@@ -11,11 +11,9 @@ editor.
 - Use a large terminal font, a dark theme, and a window about 120 columns wide.
 - Keep the editor open on the repo.
 
-**Placeholders used below.** Replace them before recording:
-
-- `<TASK>`: the id of the dynamic-Choice task, probably
-  `click-dynamic-choice-from-context`. TODO(lead): confirm.
-- `<TASK2>`: a second task id, for a quick contrast.
+**Task used below:** `<TASK>` = `click-atomic-file-skip-unchanged`. It has
+already scored nop 0.0 and oracle 1.0 under Harbor. Any of the five tasks
+works.
 
 ---
 
@@ -135,7 +133,7 @@ stages start, which shows they are served from cache.
 
 > "Every model response is recorded. Replay mode re-runs the whole pipeline
 > from those recordings with no API key, so judges get the same tasks we got.
-> The total model cost for this run was TODO(lead): dollars, logged per stage."
+> The whole live run cost $5.43 in model calls, about $1.09 per task, and every call is logged per stage."
 
 ## 4:40–5:00 Close
 

@@ -13,15 +13,23 @@ entry), led by Manav Sinh.
 Starter repo: `pallets/click` at `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (tag 8.5.1).
 Full evidence: [`evidence/VALIDATION.md`](evidence/VALIDATION.md).
 
-| Task | Feature | nop | oracle ×3 | mutation killed | verdict |
-|---|---|---|---|---|---|
-| `click-dynamic-choice-from-context` | `Choice` accepts a callable resolved from the context | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
-| `click-atomic-file-skip-unchanged` | Atomic writes leave identical files untouched | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
-| `click-clirunner-complete-helper` | `CliRunner.complete()` returns completion items | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
-| `click-context-show-envvar` | `show_envvar` as an inherited context setting | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
-| `click-prog-substitution-in-help` | `%(prog)s` in help and epilog text | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| Task | Feature | F2P tests | nop | oracle ×3 | mutation killed | verdict |
+|---|---|---|---|---|---|---|
+| `click-dynamic-choice-from-context` | `Choice` accepts a callable resolved from the context | 10 | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| `click-atomic-file-skip-unchanged` | Atomic writes leave identical files untouched | 18 | 0.0 | 1.0 (TODO(lead): ×3) | TODO(lead) | TODO(lead) |
+| `click-clirunner-complete-helper` | `CliRunner.complete()` returns completion items | 8 | 0.0 | 1.0 (TODO(lead): ×3) | TODO(lead) | TODO(lead) |
+| `click-context-show-envvar` | `show_envvar` as an inherited context setting | 16 | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
+| `click-prog-substitution-in-help` | `%(prog)s` in help and epilog text | 9 | TODO(lead) | TODO(lead) | TODO(lead) | TODO(lead) |
 
-TODO(lead): confirm the final task ids from `tasks/` once the run finishes.
+Every task also runs click's existing 2,434 tests as pass-to-pass checks.
+
+Generation run `click-851-v1`:
+
+- 5 tasks built, with 61 feature tests in total
+- reference patches of 71–294 lines
+- repair rounds needed: 0, 2, 0, 0 and 1 (in table order)
+- about 16 minutes of generation time
+- $5.43 in model cost, or about $1.09 per task
 
 ## Quickstart
 
@@ -207,8 +215,9 @@ As the hackathon rules require, we declare:
 
 - **In the pipeline:** Claude Opus 5.5 and Claude Sonnet 5.5, called through
   the Claude Code CLI in headless mode (`claude -p`), with the Anthropic API as
-  an alternative backend. Models are chosen per stage. TODO(lead): the final
-  per-stage mapping.
+  an alternative backend. Models are chosen per stage. In run `click-851-v1`,
+  Opus 5.5 handled implement and specify, and Sonnet 5.5 handled ideate and
+  review.
 - **While building:** the pipeline code, research and documentation were
   written with Claude Code as a coding assistant, then reviewed by us.
 - **Other tools:** Harbor 0.25, Docker, pytest, git, and the GitHub CLI (for
@@ -216,7 +225,7 @@ As the hackathon rules require, we declare:
 
 ## License
 
-- TaskFoundry's own code is MIT licensed. TODO(lead): add the `LICENSE` file.
+- TaskFoundry's own code is MIT licensed (see `LICENSE`).
 - The generated tasks are derived from
   [pallets/click](https://github.com/pallets/click), which is BSD-3-Clause.
   Each task records the upstream repo, commit and license in
