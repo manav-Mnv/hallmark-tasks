@@ -54,9 +54,12 @@ def ensure_clone(profile: RepoProfile, cache_dir: Path) -> Path:
     if git(["cat-file", "-e", f"{profile.base_commit}^{{commit}}"], cwd=path,
            check=False).returncode != 0:
         git(["fetch", "-q", "origin", profile.base_commit], cwd=path, timeout=600)
-    head = git(["rev-parse", "HEAD"], cwd=path, check=False).stdout.strip()
-    if head != profile.base_commit:
-        git(["checkout", "-q", "--force", "--detach", profile.base_commit], cwd=path)
+    # Always force the checkout. After `clone --no-checkout` from a mirror whose
+    # HEAD is already the base commit, HEAD matches but the working tree is empty,
+    # so comparing HEAD alone is not enough.
+    git(["checkout", "-q", "--force", "--detach", profile.base_commit], cwd=path)
+    if git(["status", "--porcelain", "--untracked-files=no"], cwd=path).stdout.strip():
+        raise RuntimeError(f"cached clone at {path} is not clean at {profile.base_commit}")
     return path
 
 
