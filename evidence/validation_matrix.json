@@ -1,0 +1,446 @@
+{
+  "generated_at": "2026-12-04T16:29:54+0530",
+  "n_tasks": 5,
+  "n_passed": 5,
+  "tasks": [
+    {
+      "task_id": "click-atomic-file-skip-unchanged",
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "oracle_repeats": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_total": 40,
+      "mutation_killed": 31,
+      "lint_ok": true,
+      "gates": {
+        "files_present": true,
+        "base_commit_pinned": true,
+        "metadata_complete": true,
+        "verifier_shared": true,
+        "f2p_nonempty": true,
+        "p2p_nonempty": true,
+        "f2p_p2p_disjoint": true,
+        "lf_line_endings": true,
+        "instruction_no_test_leak": true,
+        "instruction_nonempty": true,
+        "reference_offline_reward_1": true,
+        "f2p_fail_individually_at_base": true,
+        "f2p_pass_individually_with_patch": true,
+        "nop_trial_clean": true,
+        "oracle_stable": true,
+        "oracle_trials_clean": true
+      },
+      "notes": [
+        "lint: accepted by design: ['shared-verifier']",
+        "surviving mutants: src/click/types.py: drop hunk 1/6; src/click/types.py: drop hunk 2/6; src/click/types.py: drop hunk 3/6; src/click/utils.py: drop hunk 1/5; src/click/_compat.py line 465: 64 -> 65; src/click/_compat.py line 381: False -> True; src/click/_compat.py line 465: 1024 -> 1025; src/click/utils.py lines 438-438: raise ValueError(\"'skip_unchanged' requires 'atomic=True'.\") -> pass"
+      ],
+      "log_paths": {
+        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\lint.json",
+        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\f2p_individual.json",
+        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\nop",
+        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\nop.harbor.log",
+        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\oracle",
+        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs\\oracle.harbor.log",
+        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\mutation\\mutation.json",
+        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\summary.json"
+      },
+      "passed": true,
+      "mutation_score": 0.775,
+      "mutation_by_operator": {
+        "drop-hunk": {
+          "total": 14,
+          "killed": 10
+        },
+        "delete-call": {
+          "total": 2,
+          "killed": 2
+        },
+        "delete-raise": {
+          "total": 4,
+          "killed": 3
+        },
+        "flip-compare": {
+          "total": 2,
+          "killed": 2
+        },
+        "int-off-by-one": {
+          "total": 2,
+          "killed": 0
+        },
+        "swap-bool": {
+          "total": 11,
+          "killed": 9
+        },
+        "swap-logic": {
+          "total": 5,
+          "killed": 5
+        }
+      },
+      "timings_sec": {
+        "lint": 25.5,
+        "fastpath_reference": 8.6,
+        "fastpath_f2p_individual": 26.0,
+        "harbor_nop": 125.0,
+        "harbor_oracle": 76.7,
+        "mutation": 143.5
+      },
+      "harbor": {
+        "nop": {
+          "rewards": [
+            0.0
+          ],
+          "seconds": 125.0,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name nop --no-delete -y"
+        },
+        "oracle": {
+          "rewards": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 76.7,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-atomic-file-skip-unchanged -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-atomic-file-skip-unchanged\\jobs --job-name oracle --no-delete -y"
+        }
+      }
+    },
+    {
+      "task_id": "click-clirunner-complete-helper",
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "oracle_repeats": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_total": 2,
+      "mutation_killed": 1,
+      "lint_ok": true,
+      "gates": {
+        "files_present": true,
+        "base_commit_pinned": true,
+        "metadata_complete": true,
+        "verifier_shared": true,
+        "f2p_nonempty": true,
+        "p2p_nonempty": true,
+        "f2p_p2p_disjoint": true,
+        "lf_line_endings": true,
+        "instruction_no_test_leak": true,
+        "instruction_nonempty": true,
+        "reference_offline_reward_1": true,
+        "f2p_fail_individually_at_base": true,
+        "f2p_pass_individually_with_patch": true,
+        "nop_trial_clean": true,
+        "oracle_stable": true,
+        "oracle_trials_clean": true
+      },
+      "notes": [
+        "lint: accepted by design: ['shared-verifier']",
+        "surviving mutants: src/click/testing.py: drop hunk 1/2"
+      ],
+      "log_paths": {
+        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\lint.json",
+        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\f2p_individual.json",
+        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\nop",
+        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\nop.harbor.log",
+        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\oracle",
+        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs\\oracle.harbor.log",
+        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\mutation\\mutation.json",
+        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\summary.json"
+      },
+      "passed": true,
+      "mutation_score": 0.5,
+      "mutation_by_operator": {
+        "drop-hunk": {
+          "total": 2,
+          "killed": 1
+        }
+      },
+      "timings_sec": {
+        "lint": 7.6,
+        "fastpath_reference": 10.8,
+        "fastpath_f2p_individual": 15.2,
+        "harbor_nop": 68.1,
+        "harbor_oracle": 72.0,
+        "mutation": 13.1
+      },
+      "harbor": {
+        "nop": {
+          "rewards": [
+            0.0
+          ],
+          "seconds": 68.1,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name nop --no-delete -y"
+        },
+        "oracle": {
+          "rewards": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 72.0,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-clirunner-complete-helper -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-clirunner-complete-helper\\jobs --job-name oracle --no-delete -y"
+        }
+      }
+    },
+    {
+      "task_id": "click-context-show-envvar",
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "oracle_repeats": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_total": 13,
+      "mutation_killed": 8,
+      "lint_ok": true,
+      "gates": {
+        "files_present": true,
+        "base_commit_pinned": true,
+        "metadata_complete": true,
+        "verifier_shared": true,
+        "f2p_nonempty": true,
+        "p2p_nonempty": true,
+        "f2p_p2p_disjoint": true,
+        "lf_line_endings": true,
+        "instruction_no_test_leak": true,
+        "instruction_nonempty": true,
+        "reference_offline_reward_1": true,
+        "f2p_fail_individually_at_base": true,
+        "f2p_pass_individually_with_patch": true,
+        "nop_trial_clean": true,
+        "oracle_stable": true,
+        "oracle_trials_clean": true
+      },
+      "notes": [
+        "lint: accepted by design: ['shared-verifier']",
+        "surviving mutants: src/click/core.py: drop hunk 1/10; src/click/core.py: drop hunk 2/10; src/click/core.py: drop hunk 5/10; src/click/core.py: drop hunk 6/10; src/click/core.py: drop hunk 7/10"
+      ],
+      "log_paths": {
+        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\lint.json",
+        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\f2p_individual.json",
+        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop",
+        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\nop.harbor.log",
+        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle",
+        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs\\oracle.harbor.log",
+        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\mutation\\mutation.json",
+        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\summary.json"
+      },
+      "passed": true,
+      "mutation_score": 0.6153846153846154,
+      "mutation_by_operator": {
+        "drop-hunk": {
+          "total": 10,
+          "killed": 5
+        },
+        "swap-logic": {
+          "total": 3,
+          "killed": 3
+        }
+      },
+      "timings_sec": {
+        "lint": 7.5,
+        "fastpath_reference": 12.3,
+        "fastpath_f2p_individual": 30.9,
+        "harbor_nop": 69.3,
+        "harbor_oracle": 76.4,
+        "mutation": 127.7
+      },
+      "harbor": {
+        "nop": {
+          "rewards": [
+            0.0
+          ],
+          "seconds": 69.3,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name nop --no-delete -y"
+        },
+        "oracle": {
+          "rewards": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 76.4,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-context-show-envvar -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-context-show-envvar\\jobs --job-name oracle --no-delete -y"
+        }
+      }
+    },
+    {
+      "task_id": "click-dynamic-choice-from-context",
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "oracle_repeats": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_total": 13,
+      "mutation_killed": 9,
+      "lint_ok": true,
+      "gates": {
+        "files_present": true,
+        "base_commit_pinned": true,
+        "metadata_complete": true,
+        "verifier_shared": true,
+        "f2p_nonempty": true,
+        "p2p_nonempty": true,
+        "f2p_p2p_disjoint": true,
+        "lf_line_endings": true,
+        "instruction_no_test_leak": true,
+        "instruction_nonempty": true,
+        "reference_offline_reward_1": true,
+        "f2p_fail_individually_at_base": true,
+        "f2p_pass_individually_with_patch": true,
+        "nop_trial_clean": true,
+        "oracle_stable": true,
+        "oracle_trials_clean": true
+      },
+      "notes": [
+        "lint: accepted by design: ['shared-verifier']",
+        "surviving mutants: src/click/termui.py: drop hunk 3/3; src/click/types.py: drop hunk 1/7; src/click/types.py: drop hunk 2/7; src/click/types.py: drop hunk 5/7"
+      ],
+      "log_paths": {
+        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\lint.json",
+        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\f2p_individual.json",
+        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\nop",
+        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\nop.harbor.log",
+        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\oracle",
+        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs\\oracle.harbor.log",
+        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\mutation\\mutation.json",
+        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\summary.json"
+      },
+      "passed": true,
+      "mutation_score": 0.6923076923076923,
+      "mutation_by_operator": {
+        "drop-hunk": {
+          "total": 10,
+          "killed": 6
+        },
+        "swap-bool": {
+          "total": 2,
+          "killed": 2
+        },
+        "swap-logic": {
+          "total": 1,
+          "killed": 1
+        }
+      },
+      "timings_sec": {
+        "lint": 7.5,
+        "fastpath_reference": 12.0,
+        "fastpath_f2p_individual": 17.9,
+        "harbor_nop": 70.9,
+        "harbor_oracle": 84.8,
+        "mutation": 918.0
+      },
+      "harbor": {
+        "nop": {
+          "rewards": [
+            0.0
+          ],
+          "seconds": 70.9,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name nop --no-delete -y"
+        },
+        "oracle": {
+          "rewards": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 84.8,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-dynamic-choice-from-context -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-dynamic-choice-from-context\\jobs --job-name oracle --no-delete -y"
+        }
+      }
+    },
+    {
+      "task_id": "click-prog-substitution-in-help",
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "oracle_repeats": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_total": 11,
+      "mutation_killed": 6,
+      "lint_ok": true,
+      "gates": {
+        "files_present": true,
+        "base_commit_pinned": true,
+        "metadata_complete": true,
+        "verifier_shared": true,
+        "f2p_nonempty": true,
+        "p2p_nonempty": true,
+        "f2p_p2p_disjoint": true,
+        "lf_line_endings": true,
+        "instruction_no_test_leak": true,
+        "instruction_nonempty": true,
+        "reference_offline_reward_1": true,
+        "f2p_fail_individually_at_base": true,
+        "f2p_pass_individually_with_patch": true,
+        "nop_trial_clean": true,
+        "oracle_stable": true,
+        "oracle_trials_clean": true
+      },
+      "notes": [
+        "lint: accepted by design: ['shared-verifier']",
+        "surviving mutants: src/click/core.py: drop hunk 4/9; src/click/core.py: drop hunk 7/9; src/click/core.py: drop hunk 9/9; src/click/core.py line 1266: 45 -> 46; src/click/core.py line 1280: and -> or"
+      ],
+      "log_paths": {
+        "lint": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\lint.json",
+        "f2p_individual": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\f2p_individual.json",
+        "nop_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\nop",
+        "nop_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\nop.harbor.log",
+        "oracle_job": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\oracle",
+        "oracle_log": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs\\oracle.harbor.log",
+        "mutation": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\mutation\\mutation.json",
+        "summary": "M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\summary.json"
+      },
+      "passed": true,
+      "mutation_score": 0.5454545454545454,
+      "mutation_by_operator": {
+        "drop-hunk": {
+          "total": 9,
+          "killed": 6
+        },
+        "int-off-by-one": {
+          "total": 1,
+          "killed": 0
+        },
+        "swap-logic": {
+          "total": 1,
+          "killed": 0
+        }
+      },
+      "timings_sec": {
+        "lint": 8.8,
+        "fastpath_reference": 12.0,
+        "fastpath_f2p_individual": 15.4,
+        "harbor_nop": 64.3,
+        "harbor_oracle": 55.5,
+        "mutation": 41.8
+      },
+      "harbor": {
+        "nop": {
+          "rewards": [
+            0.0
+          ],
+          "seconds": 64.3,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a nop -k 1 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name nop --no-delete -y"
+        },
+        "oracle": {
+          "rewards": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 55.5,
+          "command": "run -p M:\\ry\\Innodata\\taskfoundry\\tasks\\click-prog-substitution-in-help -a oracle -k 3 -o M:\\ry\\Innodata\\taskfoundry\\runs\\click-851-v1\\work\\validate\\click-prog-substitution-in-help\\jobs --job-name oracle --no-delete -y"
+        }
+      }
+    }
+  ]
+}
