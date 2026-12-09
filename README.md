@@ -8,12 +8,32 @@ for **new-feature** work. Each task comes with evidence that it is valid:
 nop scores 0.0, oracle scores 1.0, mutation testing passes, and the verifier
 cannot be reward-hacked by editing the tests or the test configuration.
 
-Innodata AI Hackathon, Track 1 "Coding Task Factory". Team Hallmark (solo
-entry), led by Manav Sinh.
+Built for the Innodata AI Hackathon 2026, Track 1 "Coding Task Factory"
+(solo entry by Manav Sinh).
 
-## For judges
+<p align="center">
+  <a href="docs/media/hallmark-walkthrough.mp4">
+    <img src="docs/images/video-thumbnail.jpg" width="720" alt="Hallmark walkthrough video (2:56)">
+  </a>
+  <br>
+  <sub>Narrated walkthrough, 2:56. Click the image to open the video
+  (<a href="docs/media/hallmark-walkthrough.mp4">docs/media/hallmark-walkthrough.mp4</a>).</sub>
+</p>
 
-Each judging criterion, what Hallmark does for it, and where to check.
+**Contents:** [At a glance](#at-a-glance) ·
+[Results](#results) ·
+[Use it yourself](#use-it-yourself) ·
+[Quickstart](#quickstart) ·
+[How it works](#how-the-pipeline-works) ·
+[How a task is graded](#how-a-task-is-graded) ·
+[Inside a task](#inside-a-generated-task) ·
+[Architecture](#architecture) ·
+[Repository layout](#repository-layout)
+
+## At a glance
+
+How Hallmark lines up with the hackathon's judging criteria, and where to
+check each claim.
 
 | Criterion (weight) | What we did | Check it in |
 |---|---|---|
@@ -27,6 +47,8 @@ Each judging criterion, what Hallmark does for it, and where to check.
 
 Starter repo: `pallets/click` at `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (tag 8.5.1).
 Full evidence: [`evidence/VALIDATION.md`](evidence/VALIDATION.md).
+
+![Results](docs/images/results.png)
 
 | Task | Feature | F2P tests | nop | oracle ×3 | mutants killed (raw) | verdict |
 |---|---|---|---|---|---|---|
@@ -64,6 +86,47 @@ Generation run `click-851-v1`:
 - about 22 minutes of model time (16 generating, 6 hardening)
 - $7.00 in model cost over 39 calls ($5.59 generation, $1.41 hardening), or
   about $1.40 per task; re-running from the recorded cache costs $0
+
+## Use it yourself
+
+There are three ways to use this repository. All of them start with the
+[install](#install) below.
+
+| You want to… | Run | Needs |
+|---|---|---|
+| **Evaluate an AI coding agent** on the five tasks | `harbor run -p tasks/<task_id> -a <agent>` | Docker |
+| **Reproduce our run** without a model or API key | `hallmark run --run-id click-851-v1 --backend replay` | Docker |
+| **Generate new tasks** for click or another Python repo | `hallmark run --repo <name> --count 5` | Docker + Claude Code or an `ANTHROPIC_API_KEY` |
+
+**1. Evaluate an agent.** Each folder in [`tasks/`](tasks/) is a standard
+Harbor 0.25 task: the agent gets `instruction.md` and the click repository at
+the base commit, and has to build the feature. The verifier scores it from 0.0
+to 1.0 and writes a per-test `grading.json` explaining the score.
+
+```bash
+harbor run -p tasks/click-context-show-envvar -a oracle -k 1 -o jobs/ -y   # reference solution: 1.0
+harbor run -p tasks/click-context-show-envvar -a nop    -k 1 -o jobs/ -y   # does nothing: 0.0
+```
+
+Replace `oracle` with any agent Harbor supports to score that agent instead.
+
+**2. Reproduce the run.** Every model response from run `click-851-v1` is
+stored in `runs/click-851-v1/llm_cache/`. Replay serves those responses, so the
+whole pipeline runs again with no API key, costs nothing, and builds the same
+tasks. Docker is still needed, because the tests really run.
+
+**3. Generate new tasks.** For another Python repository, copy
+[`repos/click.toml`](repos/click.toml) to `repos/<name>.toml` and set the
+repository URL, the pinned commit, the test command and the test directory.
+Nothing else in the pipeline mentions click. Then:
+
+```bash
+hallmark run --repo <name> --count 5 --backend claude-code    # or --backend anthropic
+```
+
+The tasks land in `tasks/`, the proof in `evidence/`, and every stage's state,
+log and cost in `runs/<run_id>/`. Every stage can also be run on its own
+(`hallmark implement --run-id <id>`, and so on) against the same run folder.
 
 ## Quickstart
 
@@ -206,6 +269,89 @@ The gates are:
 
 Design notes: [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md).
 
+What a run looks like: the command line on the left, and the evidence report
+it writes on the right.
+
+![CLI run and evidence report](docs/images/cli-and-report.png)
+
+## How a task is graded
+
+Harbor runs the agent and the verifier in the same container, so the agent
+could edit anything the verifier later reads. `tests/test.sh` therefore resets
+the test harness before it grades:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant H as Harbor
+    participant A as Agent (unprivileged user)
+    participant V as tests/test.sh (root)
+    participant G as tests/grade.py
+    H->>A: instruction.md + click repo at the base commit in /app
+    A->>A: edits the source tree, may run tests
+    H->>V: start the verifier
+    V->>V: kill every process the agent left running
+    V->>V: delete planted conftest.py, sitecustomize.py, pytest config
+    V->>V: restore tests/ and pyproject.toml from the root-owned snapshot
+    V->>V: copy in the feature tests
+    V->>V: run pytest once (plugin autoload off, clean sys.path)
+    V->>G: junit.xml + fail_to_pass.json + pass_to_pass.json
+    G-->>H: reward.txt and a per-test grading.json
+```
+
+The reward is **0.0 if any pass-to-pass test fails** (click's own 2,434
+tests), otherwise the share of fail-to-pass tests that pass. Seven tamper
+probes attack this verifier during validation; all of them score 0.0
+([`evidence/TAMPER.md`](evidence/TAMPER.md)).
+
+## Inside a generated task
+
+```
+tasks/click-context-show-envvar/
+├── instruction.md            the feature request the agent reads
+├── task.toml                 Harbor config + provenance: repo, commit, licence,
+│                             test counts, reviewed equivalent mutants
+├── environment/
+│   └── Dockerfile            python:3.12-slim, click at the pinned commit,
+│                             pinned test deps, verifier snapshot, agent user
+├── solution/
+│   ├── solve.sh              applies the reference patch (Harbor's oracle)
+│   └── solution.patch
+└── tests/
+    ├── test.sh               harness reset, then one pytest run
+    ├── grade.py              junit.xml to reward.txt + grading.json
+    ├── fail_to_pass.json     the new feature tests (16 here)
+    ├── pass_to_pass.json     click's existing 2,434 tests
+    └── feature_tests/tests/test_feature_context_show_envvar.py
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph IN[Inputs]
+        P[repos/click.toml<br/>pinned commit, test command]
+        C[research/feature_catalogue.md<br/>optional seeds]
+        GH[GitHub upstream<br/>main, PRs, issues]
+    end
+    subgraph HM[hallmark Python package]
+        CLI[cli.py + run config<br/>resumable stages]
+        ST[stages/<br/>ingest, ideate, novelty,<br/>implement, specify, harden]
+        LLM[llm/<br/>claude-code, anthropic,<br/>record and replay cache]
+        PK[packaging/ + templates/<br/>Dockerfile, test.sh, task.toml]
+        VA[validation/<br/>Docker fast path, Harbor runs,<br/>tamper probes, mutation, report]
+        CLI --> ST --> PK --> VA
+        ST <--> LLM
+    end
+    IN --> CLI
+    PK --> T[tasks/]
+    VA --> E[evidence/]
+    LLM --> R[runs/run_id/]
+    VA <--> D[(Docker + Harbor 0.25)]
+```
+
+![Architecture slide](docs/images/architecture.png)
+
 ## The five tasks
 
 1. **Dynamic `Choice`.** `click.Choice` accepts a callable that receives the
@@ -245,6 +391,8 @@ evidence/             VALIDATION.md, TAMPER.md and validation_matrix.json
 .github/workflows/    CI: pipeline tests, re-package check, harbor lint
 research/             feature catalogue, Harbor notes, landscape
 docs/                 technical explanation, demo script, deck
+  media/              walkthrough video (hallmark-walkthrough.mp4)
+  images/             diagrams and screenshots used in this README
 tests_pipeline/       tests for the pipeline itself (pytest)
 ```
 

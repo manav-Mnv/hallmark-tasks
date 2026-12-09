@@ -2,8 +2,8 @@
 
 Author: Atlas. Date: 2026-12-04.
 
-**Source.** The installed package at
-`C:\Users\Manav\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor`
+**Source.** The `harbor` package installed by `uv tool install harbor==0.25.0`,
+at `<uv tools dir>/harbor/Lib/site-packages/harbor`
 (below: `harbor/`). Line numbers refer to that install, version 0.25.0. Where
 we say "empirical", we ran `harbor lint` on a toy task (§8).
 

@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.patch -text
 *.diff -text
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.pptx binary
