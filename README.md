@@ -12,12 +12,13 @@ Built for the Innodata AI Hackathon 2026, Track 1 "Coding Task Factory"
 (solo entry by Manav Sinh).
 
 <p align="center">
-  <a href="docs/media/hallmark-walkthrough.mp4">
+  <a href="https://manav-mnv.github.io/hallmark-tasks/video.html">
     <img src="docs/images/video-thumbnail.jpg" width="720" alt="Hallmark walkthrough video (2:56)">
   </a>
   <br>
-  <sub>Narrated walkthrough, 2:56. Click the image to open the video
-  (<a href="docs/media/hallmark-walkthrough.mp4">docs/media/hallmark-walkthrough.mp4</a>).</sub>
+  <sub><b><a href="https://manav-mnv.github.io/hallmark-tasks/video.html">Watch the 2:56 walkthrough</a></b>
+  (plays in the browser), or download
+  <a href="https://github.com/manav-Mnv/hallmark-tasks/raw/main/docs/media/hallmark-walkthrough.mp4">the MP4</a>.</sub>
 </p>
 
 **Contents:** [At a glance](#at-a-glance) ·
