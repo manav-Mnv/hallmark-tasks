@@ -226,6 +226,8 @@ flowchart LR
     V --> R[report<br/>evidence/VALIDATION.md]
 ```
 
+![Process flow: eight stages from ingest to report](docs/images/process-flow.png)
+
 1. **Ingest.** Clones the repo at the pinned commit and builds a compact map
    of the public API and tests.
 2. **Ideate.** Proposes features across a taxonomy of axes, such as types,
